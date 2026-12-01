@@ -67,7 +67,12 @@ made through Bash will not trigger it: run these by hand after any
 cd frontend && npm run build
 ```
 
-Must print `[prerender] done.` after writing **17** routes. `build:vite-only`
+Must print `[prerender] done.` after writing **19** routes (as of 1 Dec
+2026: `/`, pricing, terms, privacy, refund, community, five
+`/practice/*` pages, then `/th`, `/th/pricing`, `/th/community` and the
+five `/th/practice/*` pages). If a page was added or removed on purpose,
+update this number in the same PR; otherwise a different count means the
+prerender dropped or gained a route. `build:vite-only`
 skips prerender and is only for a quick typecheck of the bundle — it does not
 count as a build passing. Chromium is preinstalled at `/opt/pw-browsers`;
 never run `playwright install`.
