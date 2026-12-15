@@ -296,6 +296,26 @@ REELS = {
               (10.6, 13.5, "\"Good! I went to the beach.\\NHow about you?\""),
               (13.6, 17.1, "ซ้อมคุยเล่นออกเสียงกับ LEXIS\\Nก่อนเจอกันวันจันทร์")],
         end_at=17.2, end="ทดลองฟรี 15 นาที\\Nไม่ต้องผูกบัตร"),
+    # 15 Dec 2026, week-of-16-Dec content pack, piece 6 (utm_content
+    # th-grammar-freeze). Malee, not Aom, because piece 5 is Aom. The
+    # listening portrait is the one that fits "listeners care about meaning".
+    # The first cue shortens the opening question rather than repeating it
+    # word for word: the full spoken line is 33 characters with one space
+    # and libass would run it off the frame. Cue times are silencedetect on
+    # the take used (take B of two): the gaps at 4.7, 6.6, 12.5 and 15.6 s
+    # are the [short pause] tags, and 9.0 and 19.6 s are [warmly] and
+    # [excited]. The audio runs 22.3 s, about 2 s over the 15 to 20 s the
+    # pack asked for.
+    'th-grammar-freeze': dict(
+        photo='lexis-03-portrait-cream-listening.jpg', mode='band', fy=0.43,
+        audio='vo-th-grammar-freeze.mp3', dur=22.5, k=1.3,
+        head="พูดไม่ออก\\Nไม่ใช่เพราะไวยากรณ์",
+        cues=[(0.0, 5.3, "เคยไหม… พูดไปได้ครึ่งประโยค\\Nแล้วหยุด เพราะไม่แน่ใจเรื่องไวยากรณ์?"),
+              (5.4, 9.2, "\"Me go yesterday\"\\N…แล้วเขาก็เข้าใจ"),
+              (9.3, 12.8, "คนฟังสนใจความหมาย\\Nไม่ได้จับผิดไวยากรณ์"),
+              (12.9, 16.0, "แก้ทีละนิดก็พอ\\N\"I went yesterday.\""),
+              (16.1, 19.6, "ซ้อมพูดออกเสียงกับ LEXIS\\Nมีคำแนะนำเบา ๆ ระหว่างคุย")],
+        end_at=19.7, end="ทดลองฟรี 15 นาที\\Nไม่ต้องผูกบัตร"),
 }
 
 def ts(s):
