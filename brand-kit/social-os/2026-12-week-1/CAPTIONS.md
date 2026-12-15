@@ -131,7 +131,7 @@ Approval checklist:
 - **Tracking:** `utm_content=th-grammar-freeze` (new slot id, never reuse)
 
 Approval checklist:
-- [ ] Thai script read by a native speaker
+- [ ] Thai script read by a native speaker (drafted by Claude 15 Dec 2026, not yet read by anyone Thai)
 - [ ] Voiceover recorded and checked by speech-to-text
 - [ ] `check-copy.mjs` passes after the Thai caption is added
 - [ ] Not eligible for autopilot until all of the above
@@ -145,7 +145,28 @@ Approval checklist:
 4. Practise saying it out loud with LEXIS, gentle corrections as you go.
 5. Trial line from `facts.js` (`TRIAL.minutes`, no card). Ask in the caption: which word do you always get stuck on?
 
-**Thai caption:** to be written and reviewed by a native speaker. Do not machine-translate.
+**Voiceover script (Malee or Aom, same tags as batch 3; narrator says both sides, LEXIS in the third person):**
+
+> [curious] เคยไหม… พูดไปได้ครึ่งประโยคแล้วหยุด เพราะไม่แน่ใจเรื่องไวยากรณ์? [short pause] "Me go yesterday"
+> [short pause] แต่ส่วนใหญ่เขาก็เข้าใจอยู่ดีนะ [warmly] เพราะคนฟังสนใจความหมาย ไม่ได้จับผิดไวยากรณ์
+> [short pause] แก้ทีละนิดก็พอ "I went yesterday." [short pause]
+> ซ้อมพูดออกเสียงกับเล็กซิส มีคำแนะนำเบา ๆ ระหว่างคุย [excited] ทดลองฟรีสิบห้านาที ไม่ต้องผูกบัตร
+
+**On-screen text** (for `build_vo_reels.py`; `/` marks a line break; timings are set after the take exists):
+- Head: "พูดไม่ออก / ไม่ใช่เพราะไวยากรณ์"
+- Hook, 0 to 2 s: "Me go yesterday" ... แล้วเขาก็เข้าใจ
+- "คนฟังสนใจความหมาย / ไม่ได้จับผิดไวยากรณ์"
+- "แก้ทีละนิดก็พอ / "I went yesterday.""
+- "ซ้อมพูดออกเสียงกับ LEXIS / มีคำแนะนำเบา ๆ ระหว่างคุย"
+- End card: "ทดลองฟรี 15 นาที / ไม่ต้องผูกบัตร"
+
+**Thai caption (TikTok):**
+
+พูดไปครึ่งประโยคแล้วหยุด เพราะกลัวไวยากรณ์ผิด? 😅 ประโยคแบบ "Me go yesterday" ส่วนใหญ่เขาก็เข้าใจอยู่ดี เพราะคนฟังสนใจความหมาย แก้ทีละนิดก็พอ: "I went yesterday." ซ้อมพูดออกเสียงกับ LEXIS มีคำแนะนำเบา ๆ ระหว่างคุย แล้วคำไหนที่คุณติดทุกที? บอกในคอมเมนต์ได้เลย ทดลองฟรี 15 นาที ไม่ต้องผูกบัตร ลิงก์ในโปรไฟล์
+
+**Hashtags:** #ภาษาอังกฤษ #ฝึกพูดภาษาอังกฤษ #ภาษาอังกฤษในชีวิตประจำวัน #เรียนภาษาอังกฤษ
+
+**Authoring note:** written directly in Thai from the outline above, not translated, and not yet read by a native speaker. Words to ask the reader about first: "ส่วนใหญ่เขาก็เข้าใจอยู่ดี" (is that how you would say it?), "จับผิด" (too harsh for a gentle brand?), and "คำไหนที่คุณติดทุกที" (does it read as "which word do you always get stuck on"?). If the reader changes the voiceover wording, change the on-screen text and caption to match before recording.
 
 ## Strategic focus this week
 
