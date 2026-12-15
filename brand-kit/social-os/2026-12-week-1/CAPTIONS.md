@@ -1,10 +1,15 @@
-# Week of content, 2 to 7 Dec 2026 (LEXIS, TikTok)
+# Week of content, 16 to 21 Dec 2026 (LEXIS, TikTok)
 
 Built from `../RESEARCH-2026-12-01.md` and `../BRAND-PACK.md`. Pieces 1 to 5
 are the five finished batch-3 reels (`brand-kit/voiceovers/BATCH-TH-3.md`):
 native Thai voices, checked by speech-to-text, Thai tone marks rendered
 correctly, never posted. Their captions are copied word for word from that
 file. Piece 6 is new and needs production before it can go anywhere.
+
+> **Re-dated 15 Dec 2026.** This pack was first dated 2 to 7 Dec and none of it was
+> scheduled, so every window moved to 16 to 21 Dec. The first version also had the
+> weekdays wrong (2 Dec 2026 is a Wednesday). Pieces 3 and 4 swapped slots so piece 4
+> still posts on a Friday, which its premise needs. Folder name kept for stable links.
 
 Every post: TikTok, 19:00 Bangkok, `isAigc: true`, `commercialContentOwnBrand: true`,
 no URL in the caption. Bio link carries the tracking. Per-reel link for any
@@ -15,7 +20,7 @@ other app: `https://learnwithlexis.com/th?utm_source=<app>&utm_medium=social&utm
 - **Format:** 9:16 reel, `brand-kit/voiceovers/lexis-vo-reel-th-7eleven.mp4`
 - **Primary platform:** TikTok (also fits Instagram, Facebook, YouTube Shorts with the captions in BATCH-TH-3.md)
 - **Pillar:** Pillar 1, the moment
-- **Posting window:** Tue 2 Dec, 19:00 Bangkok
+- **Posting window:** Wed 16 Dec, 19:00 Bangkok
 - **Tracking:** `utm_content=th-7eleven`
 - **Note:** Organic only: names a brand.
 
@@ -37,7 +42,7 @@ Approval checklist:
 - **Format:** 9:16 reel, `brand-kit/voiceovers/lexis-vo-reel-th-coffee.mp4`
 - **Primary platform:** TikTok (also fits Instagram, Facebook, YouTube Shorts with the captions in BATCH-TH-3.md)
 - **Pillar:** Pillar 1, the moment
-- **Posting window:** Wed 3 Dec, 19:00 Bangkok
+- **Posting window:** Thu 17 Dec, 19:00 Bangkok
 - **Tracking:** `utm_content=th-coffee`
 
 Approval checklist:
@@ -58,7 +63,7 @@ Approval checklist:
 - **Format:** 9:16 reel, `brand-kit/voiceovers/lexis-vo-reel-th-directions.mp4`
 - **Primary platform:** TikTok (also fits Instagram, Facebook, YouTube Shorts with the captions in BATCH-TH-3.md)
 - **Pillar:** Pillar 1, the moment
-- **Posting window:** Thu 4 Dec, 19:00 Bangkok
+- **Posting window:** Sat 19 Dec, 19:00 Bangkok
 - **Tracking:** `utm_content=th-directions`
 
 Approval checklist:
@@ -79,7 +84,7 @@ Approval checklist:
 - **Format:** 9:16 reel, `brand-kit/voiceovers/lexis-vo-reel-th-colleague.mp4`
 - **Primary platform:** TikTok (also fits Instagram, Facebook, YouTube Shorts with the captions in BATCH-TH-3.md)
 - **Pillar:** Pillar 2, work
-- **Posting window:** Fri 5 Dec, 19:00 Bangkok
+- **Posting window:** Fri 18 Dec, 19:00 Bangkok
 - **Tracking:** `utm_content=th-colleague`
 
 Approval checklist:
@@ -100,7 +105,7 @@ Approval checklist:
 - **Format:** 9:16 reel, `brand-kit/voiceovers/lexis-vo-reel-th-grab.mp4`
 - **Primary platform:** TikTok (also fits Instagram, Facebook, YouTube Shorts with the captions in BATCH-TH-3.md)
 - **Pillar:** Pillar 1, the moment
-- **Posting window:** Sat 6 Dec, 19:00 Bangkok
+- **Posting window:** Sun 20 Dec, 19:00 Bangkok
 - **Tracking:** `utm_content=th-grab`
 - **Note:** Organic only: names a brand.
 
@@ -122,7 +127,7 @@ Approval checklist:
 - **Format:** 9:16 voiceover reel, 15 to 20 s, same build as batch 3 (`build_vo_reels.py`, rendered with `shaping=complex`)
 - **Primary platform:** TikTok
 - **Pillar:** 3, natural vs. Thinglish (inverted: correct-enough is enough)
-- **Posting window:** Sun 7 Dec 19:00, only after production and a native-speaker read of the Thai
+- **Posting window:** Mon 21 Dec 19:00, only after production and a native-speaker read of the Thai
 - **Tracking:** `utm_content=th-grammar-freeze` (new slot id, never reuse)
 
 Approval checklist:
