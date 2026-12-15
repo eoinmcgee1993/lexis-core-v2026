@@ -12,6 +12,13 @@ a native Thai listener before it can go anywhere.
 > weekdays wrong (2 Dec 2026 is a Wednesday). Pieces 3 and 4 swapped slots so piece 4
 > still posts on a Friday, which its premise needs. Folder name kept for stable links.
 
+> **Superseded for video, 15 Dec 2026.** The owner said the narrator reels do not
+> sound like LEXIS and are stills. All six are being rebuilt with LEXIS on camera,
+> speaking in the first person: see `LEXIS-ON-CAMERA.md` (blocked on Higgsfield
+> credits, a voice decision and a native Thai read). The windows above cannot all
+> be met. The captions below stay valid, but the narrator `.mp4` files are not to
+> be posted unless the owner says so.
+
 Every post: TikTok, 19:00 Bangkok, `isAigc: true`, `commercialContentOwnBrand: true`,
 no URL in the caption. Bio link carries the tracking. Per-reel link for any
 other app: `https://learnwithlexis.com/th?utm_source=<app>&utm_medium=social&utm_campaign=reels-th-3&utm_content=<key>`.
