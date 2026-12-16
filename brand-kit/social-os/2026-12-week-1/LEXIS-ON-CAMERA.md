@@ -20,7 +20,7 @@ posted unless the owner says so.
 
 | Step | State |
 |---|---|
-| First-person scripts | Written by Claude. **Not read by a native Thai speaker.** |
+| First-person scripts | Written by Claude, not read by a native Thai speaker. **The owner waived the native read on 16 Dec 2026.** |
 | Voice | Done: Aom ("Aom - Gentle, Confident, Smooth", ElevenLabs eleven_v4), one take each, flow `SCUhRRRwhRNNXLOQm8Xt`. **1,948 credits.** Aom is the repo's Thai voice for LEXIS (`brand-kit/voiceovers/README.md`, `dr-hiring/README.md`); the narrator piece 6 had used Malee, which was a mistake. |
 | Lip-sync | Free, on CPU, using her real website footage: see `brand-kit/voiceovers/LIPSYNC-SETUP.md`. About 17 to 20 min per clip. |
 | Layout and captions | `brand-kit/voiceovers/build_lexis_cam.mjs`, in `lexis-cam/`. |
@@ -41,7 +41,7 @@ posted unless the owner says so.
 
 Register is taken from the Thai captions of the website clip: "ฉัน", "ค่ะ/นะคะ", "คุณ". The name is spoken as "เล็กซิส" (the batch-3 convention) and written LEXIS on screen. Each opens with the disclosure in words, and the card carries "คู่สนทนาเสมือน · Virtual conversation partner" the whole time.
 
-Checklist for each: [ ] read by a native Thai speaker. None has been.
+Native read: waived by the owner, 16 Dec 2026. None of these has been read by a Thai speaker.
 
 ### 1. `th-7eleven` (21.8 s)
 
@@ -91,6 +91,5 @@ If the reader changes any wording, that clip must be re-recorded and re-lip-sync
 
 ## What it still needs
 
-1. Native Thai read of the six scripts and a listen to the six voices.
-2. The owner watching each reel for lip timing.
-3. Re-dating the pack, then scheduling only after "linked".
+1. The owner watching each reel for lip timing.
+2. Re-dating the pack, then scheduling only after "linked".

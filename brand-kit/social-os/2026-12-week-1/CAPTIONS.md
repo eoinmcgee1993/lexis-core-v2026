@@ -139,7 +139,7 @@ Approval checklist:
 - **Tracking:** `utm_content=th-grammar-freeze` (new slot id, never reuse)
 
 Approval checklist:
-- [ ] Thai script read by a native speaker (drafted by Claude 15 Dec 2026, not yet read by anyone Thai)
+- [x] ~~Thai script read by a native speaker~~ waived by the owner, 16 Dec 2026 (drafted by Claude, never read by anyone Thai)
 - [x] Voiceover recorded (ElevenLabs eleven_v4, Malee, take B of two, 22.3 s) and the reel built and frame-checked: Thai tone marks render, no line runs off the frame, captions stay out of the bottom 400 px
 - [ ] Voiceover listened to by a native Thai speaker. Not yet checked by an independent speech-to-text: the Scribe result matched the script word for word but its word timings are identical to the voice model's own alignment, so it was an echo. What was checked independently is ffmpeg silencedetect: the silent gaps fall where the `[short pause]`, `[warmly]` and `[excited]` tags are, so the tags were not read aloud
 - [x] `check-copy.mjs` passes with the Thai caption and the on-screen text added
