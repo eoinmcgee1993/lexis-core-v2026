@@ -295,7 +295,7 @@ def build_travel():
 # and every photo here is one whose Unsplash description names the place.
 # Krabi was dropped because no search result could be confirmed as Krabi.
 GUIDES = {
-    'chiang-rai': ('Day trip from Chiang Mai', 'Chiang Rai in\\N{{\\c{a}}}four colours', 'cr_white',
+    'chiang-rai': ('Day trip from Chiang Mai', 'Chiang Rai:\\N{{\\c{a}}}4 stops in one day', 'cr_white',
                    ('ช่วยถ่ายรูปให้หน่อยได้ไหมครับ / คะ', 'chuai thai rup hai noi dai mai khrap / kha', 'Could you take a photo for me?'), [
         ('cr_white', 'The White Temple', 'Wat Rong Khun, the work of artist Chalermchai Kositpipat.'),
         ('cr_blue', 'The Blue Temple', "Wat Rong Suea Ten: 'the house of the dancing tiger'."),
