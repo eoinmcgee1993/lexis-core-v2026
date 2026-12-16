@@ -1,95 +1,96 @@
-# Rebuild: all six reels with LEXIS on camera (15 Dec 2026)
+# Rebuild: all six reels with LEXIS on camera (15–16 Dec 2026)
 
 Why: the owner watched piece 6 and said it does not sound like LEXIS and is a
 still image. Both are true of all six pieces. The batch-3 format
 (`brand-kit/voiceovers/build_vo_reels.py`) is a still portrait with a slow
-push-in, and the voice is an ElevenLabs narrator (Malee, Aom or Sarah) talking
-about LEXIS in the third person. In the app, LEXIS is OpenAI's `marin` voice at
-0.85 speed (`backend/app.mjs`), and on the site she speaks in first person on
-camera (`frontend/public/marketing/lexis-intro-hero.mp4`).
+push-in, and the voice is an ElevenLabs narrator talking about LEXIS in the
+third person. In the app, LEXIS is OpenAI's `marin` voice at 0.85 speed
+(`backend/app.mjs`), and on the site she speaks in first person on camera
+(`frontend/public/marketing/lexis-intro-hero.mp4`).
 
-Status: **nothing is generated.** This file is the plan and the first-person
-scripts, so the native Thai read can start while the other blockers are
-cleared. The narrator reels (`lexis-vo-reel-th-*.mp4`) stay in the repo but are
-not to be posted unless the owner says so.
+The owner then supplied two "LEXIS reads the ad" clips as the reference
+(Digital Renaissance's hiring ad: a "voice call" card, her face lip-synced, a
+"Virtual conversation partner" label, a waveform, caption pills, cards that
+change as she speaks). This rebuild uses that layout in LEXIS's own palette.
 
-## What the rebuild needs
+The narrator reels (`lexis-vo-reel-th-*.mp4`) stay in the repo but are not to be
+posted unless the owner says so.
 
-| Need | State |
+## Status, 16 Dec
+
+| Step | State |
 |---|---|
-| Higgsfield credits | **Blocked on the owner.** The account is on the free plan with 0 credits (checked 15 Dec). Only 2 free "cameo" generations remain, which is a different feature. |
-| A price | Not obtained. Higgsfield only quotes once the audio and portrait are uploaded, so there is no number yet for six clips of about 18 s. Get a quote first and buy against it. |
-| LEXIS's Thai voice | **Open decision, see below.** There is no saved LEXIS voice in the ElevenLabs workspace, and the website clip's voice is English. LEXIS has never been heard speaking Thai on camera. |
-| First-person Thai scripts | Drafted below by Claude. Written from the batch-3 scripts and the Thai captions of the website clip, not machine-translated. **Not read by a native speaker.** |
-| Burned-in captions | `build_vo_reels.py` only builds a still-image reel. It needs a variant that lays the same captions over the generated clip. Not started: wait until a clip exists to size it against. |
-| Dates | The pack's windows (Wed 16 to Mon 21 Dec) cannot all be met. Nothing is scheduled, so nothing needs cancelling. Re-date after the clips exist. |
+| First-person scripts | Written by Claude. **Not read by a native Thai speaker.** |
+| Voice | Done: Aom ("Aom - Gentle, Confident, Smooth", ElevenLabs eleven_v4), one take each, flow `SCUhRRRwhRNNXLOQm8Xt`. **1,948 credits.** Aom is the repo's Thai voice for LEXIS (`brand-kit/voiceovers/README.md`, `dr-hiring/README.md`); the narrator piece 6 had used Malee, which was a mistake. |
+| Lip-sync | Free, on CPU, using her real website footage: see `brand-kit/voiceovers/LIPSYNC-SETUP.md`. About 17 to 20 min per clip. |
+| Layout and captions | `brand-kit/voiceovers/build_lexis_cam.mjs`, in `lexis-cam/`. |
+| Thai pronunciation | **Not verified by a person.** See "What was checked" below. |
+| Dates | The Wed 16 to Mon 21 Dec windows in `CAPTIONS.md` cannot all be met. Nothing is scheduled. Re-date once the reels are approved. |
 
-## Production spec (proposed)
+**Length:** each take runs 21.5 to 23.6 s, not the 15 to 19 s I estimated when I wrote the scripts. The reference clips run 38 s, so this is probably fine, but it is over the pack's 15 to 20 s spec. Shortening any of them means cutting a sentence and re-recording (about 320 credits each).
 
-- **Model:** Higgsfield Intone. One character image plus one voice recording in, a talking-head clip out. 9:16, up to 30 s. How well it lip-syncs Thai is **untested**; run one clip and look before making six.
-- **Character image:** `brand-kit/photography/lexis-02-portrait-black-speaking.jpg`. It is the same look as the website clip (teal top, dark background). The cream-background portrait used for the narrator reel is a different setting and should not be used.
-- **Length:** 15 to 20 s each, which the scripts below are cut to. Piece 6's narrator take ran 22.3 s.
-- **Disclosure:** every clip says it in words in the first line ("คู่สนทนาเสมือน") and carries a small persistent on-screen label, "LEXIS · คู่สนทนาเสมือน". A photorealistic face speaking in first person must never be left to imply a human (`HeroVideo.jsx` records this as a standing decision). Post captions keep "LEXIS คู่สนทนาเสมือนสำหรับฝึกพูด" as in batch 3.
-- **Trial line:** minutes and "no card" come from `facts.js` (`TRIAL.minutes`, `cardRequired`). It is spoken as "สิบห้านาที", so if the trial length changes every clip here is stale.
+## What was checked, and what was not
 
-## Voice: the owner's call
+- **English lines:** all 13 transcribed correctly by a local Whisper (small) run on the cut-out lines. One place name differs: "Silom" came back as "Salom" in `th-grab`, which may be Whisper or may be Aom's pronunciation. Listen for it.
+- **Tags:** no `[warmly]`, `[excited]`, `[short pause]` or `[chuckles]` text appears in any transcript, and the same Whisper run heard the opening sentence and the closing trial line on every take where it ran cleanly. So the tags were not read aloud.
+- **Thai middle sentences:** Whisper-small is weak at Thai, garbled several, and looped on `th-colleague`. This check cannot confirm that Aom says the Thai middle sections correctly. **Only a native speaker can.**
+- **Lip timing:** judged by eye on one 8 s test; a mouth-motion/loudness correlation could not tell the output from untouched footage. The owner has to watch each reel.
+- ElevenLabs' own "transcription" of its own takes only echoes the text it was asked to say, so it is not used as a check.
 
-1. **Record LEXIS's real voice.** The owner captures the app speaking each script (the `marin` voice, in Thai), and that audio drives the clips. Closest to what users hear. Needs the owner's login, and I do not know how the app handles a scripted line like this.
-2. **Clone the website clip's voice.** I can pull its audio as the reference, and Higgsfield has a create-voice flow that needs the owner to upload a sample in its widget. Its Thai quality is unknown.
-3. **A new Thai voice in ElevenLabs, designed to sound like her** (warm, calm, female, slightly slow). Works with the tools I have, but it will not be the `marin` voice.
+## Scripts, first person, as recorded
 
-Whichever is chosen, it should be used for all six, so the feed has one LEXIS and not two.
-
-## Scripts, first person
-
-Register is taken from the Thai captions of the website clip: "ฉัน", "ค่ะ/นะคะ", "คุณ". Audio tags are the same ones batch 3 used. Each line is about 55 to 65 Thai words, aimed at 15 to 19 s.
+Register is taken from the Thai captions of the website clip: "ฉัน", "ค่ะ/นะคะ", "คุณ". The name is spoken as "เล็กซิส" (the batch-3 convention) and written LEXIS on screen. Each opens with the disclosure in words, and the card carries "คู่สนทนาเสมือน · Virtual conversation partner" the whole time.
 
 Checklist for each: [ ] read by a native Thai speaker. None has been.
 
-### 1. `th-7eleven`
+### 1. `th-7eleven` (21.8 s)
 
-> [warmly] ฉัน LEXIS คู่สนทนาเสมือนค่ะ [short pause] ยืนอยู่ในเซเว่น แล้วนักท่องเที่ยวถามว่า "Where's the sunscreen?"
+> [warmly] ฉันชื่อเล็กซิส เป็นคู่สนทนาเสมือนค่ะ [short pause] ยืนอยู่ในเซเว่น แล้วนักท่องเที่ยวถามว่า "Where's the sunscreen?"
 > [short pause] ชี้ได้ แต่พูดไม่ออกใช่ไหมคะ? ตอบแค่นี้ก็พอค่ะ "It's just over there, by the door."
 > [short pause] มาซ้อมพูดกับฉันก่อนเจอของจริงนะคะ [excited] ทดลองฟรีสิบห้านาที ไม่ต้องผูกบัตรค่ะ
 
-### 2. `th-grab`
+### 2. `th-grab` (21.5 s)
 
-> [warmly] ฉัน LEXIS คู่สนทนาเสมือนค่ะ [short pause] ขับแกร็บอยู่ แล้วผู้โดยสารเป็นชาวต่างชาติ ทักว่าอะไรดีคะ? "Hi! Going to Silom, right?"
+> [warmly] ฉันชื่อเล็กซิส เป็นคู่สนทนาเสมือนค่ะ [short pause] ขับแกร็บอยู่ แล้วผู้โดยสารเป็นชาวต่างชาติ ทักว่าอะไรดีคะ? "Hi! Going to Silom, right?"
 > [short pause] ถึงที่หมายแล้วก็บอกว่า "Here we are. Have a nice day!"
 > [short pause] มาซ้อมพูดกับฉันก่อนรับงานถัดไปนะคะ [excited] ทดลองฟรีสิบห้านาที ไม่ต้องผูกบัตรค่ะ
 
-### 3. `th-coffee`
+### 3. `th-coffee` (22.4 s)
 
-> [warmly] ฉัน LEXIS คู่สนทนาเสมือนค่ะ [short pause] ลูกค้าต่างชาติเดินเข้าร้านกาแฟ แล้วสั่งว่า "Can I get an iced latte, less sweet?"
+> [warmly] ฉันชื่อเล็กซิส เป็นคู่สนทนาเสมือนค่ะ [short pause] ลูกค้าต่างชาติเดินเข้าร้านกาแฟ แล้วสั่งว่า "Can I get an iced latte, less sweet?"
 > [short pause] ฟังออก แต่ถามกลับไม่ถูกใช่ไหมคะ? ลองพูดว่า "Sure! For here or to go?"
 > [short pause] มาซ้อมพูดกับฉันก่อนเปิดร้านนะคะ [excited] ทดลองฟรีสิบห้านาที ไม่ต้องผูกบัตรค่ะ
 
-### 4. `th-directions`
+### 4. `th-directions` (23.6 s)
 
-> [warmly] ฉัน LEXIS คู่สนทนาเสมือนค่ะ [short pause] นักท่องเที่ยวหลงทาง เดินมาถามว่า "Excuse me, how do I get to the BTS?"
+> [warmly] ฉันชื่อเล็กซิส เป็นคู่สนทนาเสมือนค่ะ [short pause] นักท่องเที่ยวหลงทาง เดินมาถามว่า "Excuse me, how do I get to the BTS?"
 > [short pause] รู้ทาง แต่อธิบายไม่ถูกใช่ไหมคะ? ตอบว่า "Go straight, then turn left at the corner."
 > [short pause] มาซ้อมพูดกับฉันก่อนเจอคำถามต่อไปนะคะ [excited] ทดลองฟรีสิบห้านาที ไม่ต้องผูกบัตรค่ะ
 
-### 5. `th-colleague`
+### 5. `th-colleague` (23.2 s)
 
-> [warmly] ฉัน LEXIS คู่สนทนาเสมือนค่ะ [short pause] เจอเพื่อนร่วมงานต่างชาติหน้าลิฟต์ เขาถามว่า "How was your weekend?"
+> [warmly] ฉันชื่อเล็กซิส เป็นคู่สนทนาเสมือนค่ะ [short pause] เจอเพื่อนร่วมงานต่างชาติหน้าลิฟต์ เขาถามว่า "How was your weekend?"
 > [short pause] ตอบแค่ "Good" แล้วก็เงียบใช่ไหมคะ? [chuckles] ลองต่ออีกนิดค่ะ "Good! I went to the beach. How about you?"
 > [short pause] มาซ้อมคุยเล่นกับฉันก่อนเจอกันวันจันทร์นะคะ [excited] ทดลองฟรีสิบห้านาที ไม่ต้องผูกบัตรค่ะ
 
-### 6. `th-grammar-freeze`
+### 6. `th-grammar-freeze` (22.8 s)
 
-The narrator version ran 22.3 s. This one drops the "meaning, not grammar" second sentence to land under 20 s; the point survives in "คนฟังสนใจความหมาย".
-
-> [warmly] ฉัน LEXIS คู่สนทนาเสมือนค่ะ [short pause] เคยพูดไปครึ่งประโยคแล้วหยุด เพราะกลัวไวยากรณ์ผิดไหมคะ? "Me go yesterday"
+> [warmly] ฉันชื่อเล็กซิส เป็นคู่สนทนาเสมือนค่ะ [short pause] เคยพูดไปครึ่งประโยคแล้วหยุด เพราะกลัวไวยากรณ์ผิดไหมคะ? "Me go yesterday"
 > [short pause] ส่วนใหญ่เขาก็เข้าใจนะคะ เพราะคนฟังสนใจความหมาย [short pause] แก้ทีละนิดก็พอค่ะ "I went yesterday."
 > [short pause] มาซ้อมพูดกับฉันนะคะ [excited] ทดลองฟรีสิบห้านาที ไม่ต้องผูกบัตรค่ะ
 
 ## Words for the native reader to look at first
 
-- "คู่สนทนาเสมือน" as the first thing she says: natural, or too stiff for a greeting?
-- "ใช่ไหมคะ?" as a repeated tag across five scripts: warm, or too uniform?
+- "ฉันชื่อเล็กซิส เป็นคู่สนทนาเสมือนค่ะ" as the first thing she says: natural, or too stiff? (The website clip's Thai captions say "ฉันชื่อ LEXIS" and "ฉันคือคู่สนทนาด้วยเสียงของคุณ"; "เสมือน" is the disclosure word the batch-3 captions already use.)
+- "ใช่ไหมคะ?" as a repeated tag across four scripts: warm, or too uniform?
 - "ค่ะ" and "นะคะ" density: right for a friendly, calm persona, or too much?
-- Piece 6's "ส่วนใหญ่เขาก็เข้าใจนะคะ" and "จับผิด" (dropped here) from the earlier version.
+- "เล็กซิส" as the spoken form of the name.
+- Piece 6's "ส่วนใหญ่เขาก็เข้าใจนะคะ".
 
-If the reader changes any wording, the clip must be regenerated, so run the read
-**before** spending credits, not after.
+If the reader changes any wording, that clip must be re-recorded and re-lip-synced, so the read matters most **before** anything is posted.
+
+## What it still needs
+
+1. Native Thai read of the six scripts and a listen to the six voices.
+2. The owner watching each reel for lip timing.
+3. Re-dating the pack, then scheduling only after "linked".
