@@ -157,9 +157,12 @@ Taken from `ADVERTISING.md`'s ground rules and the repo's `CLAUDE.md`:
   lists every ad line that still quotes the old one.
 - No recurring-billing words. No volume, fluency, score, result or timeframe
   promise. No superlatives and no social proof.
-- LEXIS is AI, a virtual conversation partner (คู่สนทนาเสมือน). Every
-  "partner" line says *AI* or *virtual* in the same headline, because Google
-  shows headlines in any combination and each one has to stand alone.
+- LEXIS is a virtual conversation partner (คู่สนทนาเสมือน). Every
+  "partner" line says *virtual* in the same headline, because Google shows
+  headlines in any combination and each one has to stand alone. The word
+  "AI" itself is out: the owner asked on 16 Dec 2026 for it to go from all
+  customer-facing copy, the same call made for the landing page on 27 Sep.
+  "Virtual" carries the disclosure; never drop it for "real" or a person.
 - CTA wording matches the site: "ลองใช้ฟรี" / "Try It Free".
 - **Left out on purpose:** the RSA headline "A Real Conversation Partner"
   and the description "Not a course…" from `ADVERTISING.md`. Both are on

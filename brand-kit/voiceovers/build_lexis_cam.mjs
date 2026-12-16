@@ -31,9 +31,13 @@
 // Layout keeps everything readable above y=1520: TikTok's own buttons cover the
 // bottom ~400px of a 1920px frame (same rule as build_vo_reels.py).
 //
-// Disclosure: she says "คู่สนทนาเสมือน" in her first sentence, and the card
-// says "Virtual conversation partner" the whole time. Nothing here may imply a
-// human is speaking (root CLAUDE.md).
+// Disclosure: until 16 Dec 2026 the card said "คู่สนทนาเสมือน · Virtual
+// conversation partner" the whole time and she said it in her first sentence.
+// The owner found that clunky and asked for the card to say only "LEXIS".
+// The disclosure moved to the post itself: every one of these reels must go
+// out with TikTok's own "AI-generated" content label switched on, because the
+// face is photorealistic. Scripts still never claim she is a person (no "I'm a
+// teacher", no human back-story); root CLAUDE.md.
 import { readFileSync, mkdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -133,7 +137,7 @@ for (const key of keys) {
   const caps = R.cap.map(([a, e, t]) => [a + LEAD, e + LEAD, br(esc(t))]);
   // Cards: intro (her topic), one per English line, then the amber call to action.
   const cards = [];
-  cards.push([0, `<div class=lab>Virtual conversation partner</div><div class=h>${br(esc(R.head))}</div>`]);
+  cards.push([0, `<div class=h>${br(esc(R.head))}</div>`]);
   R.q.forEach(([t, label, text]) => cards.push([t + LEAD - 0.15, `<div class=lab>${esc(label)}</div><div class=en>“${esc(text)}”</div>`]));
   cards.push([R.cta + LEAD, `<div class=cta><b>ทดลองฟรี ${TRIAL.minutes} นาที</b><span>ไม่ต้องผูกบัตร</span></div><div class=url>learnwithlexis.com</div>`]);
 
@@ -171,7 +175,7 @@ body{font-family:'IBM Plex Sans Thai',sans-serif;color:#fff;position:relative}
   const face = pathToFileURL(faceFile).href;
   const html = `<!doctype html><html lang=th><head><meta charset=utf-8><style>${css}</style></head><body><div id=bg></div>
 <div id=top><div class=live><span class=dot></span>LEXIS · voice call <span class=time id=clock>0:00</span></div><img src="${MARK}"></div>
-<div id=card><video id=face src="${face}" muted playsinline preload=auto></video><div id=name>LEXIS<small>คู่สนทนาเสมือน · Virtual conversation partner</small></div><div id=wave>${'<i></i>'.repeat(36)}</div></div>
+<div id=card><video id=face src="${face}" muted playsinline preload=auto></video><div id=name>LEXIS</div><div id=wave>${'<i></i>'.repeat(36)}</div></div>
 <div id=cap><span></span></div>
 ${cards.map(([t, h], i) => `<div class=fact data-t=${t} data-e=${cards[i + 1] ? cards[i + 1][0] : DUR + 1}>${h}</div>`).join('')}
 <div id=prog></div>
