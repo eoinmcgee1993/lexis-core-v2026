@@ -1,0 +1,9 @@
+{
+  "_note": "First-person LEXIS scripts for OpenAI marin (17 Dec 2026). Plain text: marin takes no [tags]; delivery is steered by `instructions` in record_marin.mjs. Opens with a plain greeting and her name, with no 'virtual partner' line (owner, 16 Dec 2026); disclosure is TikTok's AI-generated label at posting. Tightened from the Aom takes (21.5-23.6 s) toward the 15-20 s spec. Not read by a Thai speaker (owner waived the native read).",
+  "th-7eleven": "สวัสดีค่ะ ฉันชื่อเล็กซิส. ยืนอยู่ในเซเว่น แล้วนักท่องเที่ยวถามว่า \"Where's the sunscreen?\" ชี้ได้ แต่พูดไม่ออกใช่ไหมคะ? ตอบแค่นี้ก็พอค่ะ \"It's just over there, by the door.\" มาซ้อมพูดกับฉันนะคะ ทดลองฟรีสิบห้านาที ไม่ต้องผูกบัตรค่ะ",
+  "th-grab": "สวัสดีค่ะ ฉันชื่อเล็กซิส. ผู้โดยสารต่างชาติขึ้นรถ ทักว่าอะไรดีคะ? \"Hi! Going to Silom, right?\" ถึงที่หมายแล้วก็บอกว่า \"Here we are. Have a nice day!\" มาซ้อมพูดกับฉันนะคะ ทดลองฟรีสิบห้านาที ไม่ต้องผูกบัตรค่ะ",
+  "th-coffee": "สวัสดีค่ะ ฉันชื่อเล็กซิส. ลูกค้าต่างชาติสั่งว่า \"Can I get an iced latte, less sweet?\" ฟังออก แต่ถามกลับไม่ถูกใช่ไหมคะ? ลองพูดว่า \"Sure! For here or to go?\" มาซ้อมพูดกับฉันนะคะ ทดลองฟรีสิบห้านาที ไม่ต้องผูกบัตรค่ะ",
+  "th-directions": "สวัสดีค่ะ ฉันชื่อเล็กซิส. นักท่องเที่ยวถามว่า \"Excuse me, how do I get to the BTS?\" รู้ทาง แต่อธิบายไม่ถูกใช่ไหมคะ? ตอบว่า \"Go straight, then turn left at the corner.\" มาซ้อมพูดกับฉันนะคะ ทดลองฟรีสิบห้านาที ไม่ต้องผูกบัตรค่ะ",
+  "th-colleague": "สวัสดีค่ะ ฉันชื่อเล็กซิส. เพื่อนร่วมงานต่างชาติถามว่า \"How was your weekend?\" ตอบแค่ \"Good\" แล้วก็เงียบ? ลองต่ออีกนิดค่ะ \"Good! I went to the beach. How about you?\" มาซ้อมคุยกับฉันนะคะ ทดลองฟรีสิบห้านาที ไม่ต้องผูกบัตรค่ะ",
+  "th-grammar-freeze": "สวัสดีค่ะ ฉันชื่อเล็กซิส. เคยหยุดพูดกลางประโยค เพราะกลัวไวยากรณ์ผิดไหมคะ? \"Me go yesterday\" ส่วนใหญ่เขาก็เข้าใจนะคะ แก้ทีละนิดก็พอ \"I went yesterday.\" มาซ้อมพูดกับฉันนะคะ ทดลองฟรีสิบห้านาที ไม่ต้องผูกบัตรค่ะ"
+}

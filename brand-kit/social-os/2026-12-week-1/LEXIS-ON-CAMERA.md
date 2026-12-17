@@ -16,7 +16,32 @@ change as she speaks). This rebuild uses that layout in LEXIS's own palette.
 The narrator reels (`lexis-vo-reel-th-*.mp4`) stay in the repo but are not to be
 posted unless the owner says so.
 
-## Status, 16 Dec
+## Update, 17 Dec: the voice is marin, not Aom
+
+The owner listened to the Aom reels and said the voice and the lip-sync were
+both off. Tracing it: LEXIS's live calls and the website's demo lines are
+OpenAI **marin**; the hero video is ElevenLabs "Jordan"; Aom was never her
+voice (`brand-kit/voiceovers/README.md`, "LEXIS's own voice"). The owner chose
+marin. The card also no longer says "Virtual conversation partner"; disclosure
+moves to TikTok's AI-generated label at posting.
+
+- **Scripts:** `brand-kit/voiceovers/lexis-cam/scripts-marin.json`. Same six
+  scenes, first person, opening "สวัสดีค่ะ ฉันชื่อเล็กซิส" with no virtual line,
+  trimmed toward 15-20 s.
+- **Recording:** `NODE_USE_ENV_PROXY=1 node brand-kit/voiceovers/record_marin.mjs`.
+  Blocked on 17 Dec: the OpenAI organisation the saved key bills ("new") has
+  no credits.
+- **After recording:** the caption cue times in `build_lexis_cam.mjs` are
+  the Aom takes' and must be re-timed to the new audio (OpenAI's speech
+  endpoint returns no word timings, so take them from a local Whisper run).
+- **Lip-sync:** MuseTalk on CPU measured as not tracking the voice (mouth vs
+  audio correlation about 0.15, offset varying per clip), so it is not to be
+  reused. Next to try: ElevenLabs lip-sync on one reel, cost shown first.
+
+The Aom takes and the six `lexis-cam-th-*.mp4` built from them stay in the
+repo for reference and must not be posted.
+
+## Status, 16 Dec (superseded above)
 
 | Step | State |
 |---|---|
