@@ -119,6 +119,11 @@ export function useSeo({ title, description, canonical, robots, htmlLang, hrefla
     if (canonical) upsertProperty('og:url', canonical);
     document.documentElement.lang = htmlLang || 'en';
     upsertProperty('og:locale', htmlLang === 'th' ? 'th_TH' : 'en_US');
+    // The alternate must name the OTHER locale. index.html ships
+    // og:locale:alternate th_TH for the English pages, and until 17 Dec
+    // 2026 nothing changed it here, so every /th page (prerendered from
+    // this hook) told crawlers th_TH was its own alternate.
+    upsertProperty('og:locale:alternate', htmlLang === 'th' ? 'en_US' : 'th_TH');
     upsertHreflang(hreflang);
 
     if (jsonLd) {
