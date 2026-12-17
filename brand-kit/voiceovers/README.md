@@ -110,3 +110,28 @@ learnwithlexis.com?utm_source=instagram&utm_medium=social&utm_campaign=culture_e
 **EN nicknames:** Pancake, Benz, Golf, Pepsi 😄 Thai nicknames are the best. What's the funniest one you've heard? Practise speaking Thai with LEXIS, 15 minutes free, no card.
 learnwithlexis.com?utm_source=facebook&utm_medium=social&utm_campaign=culture_en_nicknames
 #ThaiCulture #LearnThai #ExpatLife #Thailand
+
+## LEXIS's own voice (found 16 Dec 2026)
+
+The website hero clip (`frontend/public/marketing/lexis-intro-hero.*`) is
+LEXIS's canonical voice, and it is **ElevenLabs "Jordan – Millennial Mom"**,
+voice id `mtV3PLomLvma8XKmZIju`, saved in the workspace. How that was
+established, so nobody has to redo it:
+
+- The clip is two Higgsfield `wan2_7` renders from 16 Sep 2026 joined at
+  8.3 s: jobs `c877089b-e88b-41f3-b47f-76d5182da109` (0–8.3 s) and
+  `9d9c5114-5767-4909-acb5-53359e5451e3` (the rest). Their audio matches the
+  clip exactly (envelope correlation 1.000).
+- Higgsfield did not make the voice: the renders were driven by audio
+  uploaded minutes earlier. Upload `8d215eaa-c78b-4ac0-b590-ae612e080b4f` is
+  the 29.91 s voice-over HeroVideo.jsx mentions (44.1 kHz mono, ElevenLabs'
+  export format).
+- Speaker-embedding match (resemblyzer) of that upload and of the clip
+  against every English female voice in the workspace: Jordan 0.974 / 0.965;
+  the next best was Sarah at 0.76. A fresh Jordan read in Thai scored 0.87
+  against the clip.
+
+So: **use Jordan for anything where LEXIS herself speaks** (on-camera reels,
+first-person lines). Sarah, Aom and Malee are narrators in the older reels,
+not LEXIS. Jordan is an American English voice; her Thai is produced by
+eleven_v4 and has not been judged by a Thai listener.
