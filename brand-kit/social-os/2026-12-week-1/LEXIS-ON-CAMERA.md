@@ -28,7 +28,8 @@ moves to TikTok's AI-generated label at posting.
 - **Scripts:** `brand-kit/voiceovers/lexis-cam/scripts-marin.json`. Same six
   scenes, first person, opening "สวัสดีค่ะ ฉันชื่อเล็กซิส" with no virtual line,
   trimmed toward 15-20 s.
-- **Recording:** `NODE_USE_ENV_PROXY=1 node brand-kit/voiceovers/record_marin.mjs`.
+- **Recording:** `NODE_USE_ENV_PROXY=1 node brand-kit/voiceovers/record_marin.mjs`,
+  which writes `lexis-cam/vo-marin-<key>.mp3` and leaves the Aom takes alone.
   Blocked on 17 Dec: the OpenAI organisation the saved key bills ("new") has
   no credits.
 - **After recording:** the caption cue times in `build_lexis_cam.mjs` are

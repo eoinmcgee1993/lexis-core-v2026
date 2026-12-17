@@ -4,9 +4,11 @@
 // must use this endpoint and voice). The Aom/ElevenLabs takes in lexis-cam/
 // were the wrong voice; see brand-kit/voiceovers/README.md "LEXIS's own voice".
 //
-// Usage:  node brand-kit/voiceovers/record_marin.mjs [key...]
-//   writes lexis-cam/vo-<key>.mp3 (overwrites the Aom take) for each key in
-//   lexis-cam/scripts-marin.json, or all of them with no keys.
+// Usage:  NODE_USE_ENV_PROXY=1 node brand-kit/voiceovers/record_marin.mjs [key...]
+//   writes lexis-cam/vo-marin-<key>.mp3 for each key in
+//   lexis-cam/scripts-marin.json, or all of them with no keys. A separate
+//   name, so the Aom takes (vo-<key>.mp3) stay for reference as the plan
+//   says; point build_lexis_cam.mjs at the marin files when re-timing it.
 //
 // Auth: no key in this file or the environment. In the cloud session the
 // network proxy injects the OpenAI key for api.openai.com, so the request
@@ -49,7 +51,7 @@ for (const key of keys) {
     const body = await res.text();
     throw new Error(`${key}: HTTP ${res.status} ${body.slice(0, 300)}`);
   }
-  const out = join(here, 'lexis-cam', `vo-${key}.mp3`);
+  const out = join(here, 'lexis-cam', `vo-marin-${key}.mp3`);
   writeFileSync(out, Buffer.from(await res.arrayBuffer()));
   console.log(`wrote ${out}`);
 }
