@@ -1,10 +1,8 @@
 // frontend/src/App.jsx — client-side router
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LandingPage from './pages/LandingPage';
 import PricingPage from './pages/PricingPage';
-import AuthPage from './pages/AuthPage';
-import LexisApp from './pages/LexisApp';
 import TermsPage from './pages/TermsPage';
 import PrivacyPage from './pages/PrivacyPage';
 import RefundPage from './pages/RefundPage';
@@ -14,7 +12,26 @@ import EverydayEnglishPage from './pages/EverydayEnglishPage';
 import TravelEnglishPage from './pages/TravelEnglishPage';
 import HospitalityEnglishPage from './pages/HospitalityEnglishPage';
 import BusinessEnglishPage from './pages/BusinessEnglishPage';
-import StudioPage from './pages/StudioPage';
+
+// The signed-in surfaces load as separate chunks (17 Dec 2026): LexisApp
+// carries the Realtime/WebRTC client, the avatar and the session UI, and
+// none of it is needed by a marketing visitor. Only these three are lazy,
+// on purpose. main.jsx mounts with createRoot, not hydrateRoot, so every
+// page replaces its prerendered HTML on load: a lazy MARKETING page would
+// blank the prerendered content until its chunk arrived. /app, /studio and
+// /auth are served from the empty app-shell.html (never prerendered, see
+// vercel.json's rewrites), so a loading state there costs nothing new.
+const AuthPage = lazy(() => import('./pages/AuthPage'));
+const LexisApp = lazy(() => import('./pages/LexisApp'));
+const StudioPage = lazy(() => import('./pages/StudioPage'));
+
+function AppLoading() {
+  return (
+    <div className="min-h-[100dvh] bg-slate-950 text-slate-400 font-mono text-xs flex items-center justify-center">
+      Loading LEXIS…
+    </div>
+  );
+}
 
 // Seven routes still don't warrant a full router dependency. Every page
 // receives navigateTo(path). Auth-gating for /app lives here, once,
@@ -63,15 +80,14 @@ function RouteController() {
   // like /app: signed out shows the sign-in form. Whether the signed-in
   // account may actually generate is the backend's call, not this router's.
   if (currentPath === '/app' || currentPath === '/studio') {
-    if (loading) {
-      return (
-        <div className="min-h-[100dvh] bg-slate-950 text-slate-400 font-mono text-xs flex items-center justify-center">
-          Loading LEXIS…
-        </div>
-      );
-    }
-    if (!user) return <AuthPage navigateTo={navigateTo} />;
-    return currentPath === '/studio' ? <StudioPage navigateTo={navigateTo} /> : <LexisApp navigateTo={navigateTo} />;
+    if (loading) return <AppLoading />;
+    return (
+      <Suspense fallback={<AppLoading />}>
+        {!user
+          ? <AuthPage navigateTo={navigateTo} />
+          : currentPath === '/studio' ? <StudioPage navigateTo={navigateTo} /> : <LexisApp navigateTo={navigateTo} />}
+      </Suspense>
+    );
   }
 
   switch (currentPath) {
@@ -87,7 +103,7 @@ function RouteController() {
     case '/th/pricing':
       return <PricingPage navigateTo={navigateTo} lang="th" />;
     case '/auth':
-      return <AuthPage navigateTo={navigateTo} />;
+      return <Suspense fallback={<AppLoading />}><AuthPage navigateTo={navigateTo} /></Suspense>;
     case '/terms':
       return <TermsPage navigateTo={navigateTo} />;
     case '/privacy':

@@ -14,7 +14,8 @@
 // tab closes) — enough to de-duplicate a funnel within one visit, not a
 // persistent tracking identifier across visits the way a cookie or
 // localStorage id would be.
-import { supabase } from './supabaseClient';
+// Imported on demand, not statically: a static import here pulled the whole
+// Supabase client back into the main bundle (see AuthContext.jsx, 17 Dec 2026).
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001';
 const SESSION_KEY = 'lexis_analytics_session';
@@ -94,6 +95,7 @@ export function trackEvent(event, { path, lang, metadata } = {}) {
   (async () => {
     let authHeader = {};
     try {
+      const { supabase } = await import('./supabaseClient');
       const { data } = await supabase.auth.getSession();
       if (data?.session) authHeader = { Authorization: `Bearer ${data.session.access_token}` };
     } catch {

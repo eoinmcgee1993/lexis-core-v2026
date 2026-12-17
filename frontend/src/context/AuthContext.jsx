@@ -1,5 +1,19 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { supabase } from '../lib/supabaseClient';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
+
+// The Supabase client is loaded on demand, not imported (17 Dec 2026). It
+// was the largest thing in the main bundle (auth-js, postgrest-js,
+// realtime-js, storage-js...), and every marketing visitor downloaded and
+// parsed it before the page could run, for a session check only /app,
+// /studio, /auth and the pricing page's checkout button use. Importing it
+// here kicks off one shared chunk download on mount, after first paint; the
+// session still resolves on every page, just without blocking the bundle.
+// LexisApp and StudioPage import supabaseClient directly, which is fine:
+// they are lazy chunks themselves and share the same client chunk.
+let clientPromise;
+const getSupabase = () => {
+  clientPromise ??= import('../lib/supabaseClient').then((m) => m.supabase);
+  return clientPromise;
+};
 
 const AuthContext = createContext(undefined);
 
@@ -11,7 +25,17 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(undefined); // undefined = still checking
   const [profile, setProfile] = useState(null);
 
+  // Resolves with the session once the first check has finished, so a
+  // click that lands before then (the pricing page's checkout button) waits
+  // for the real answer instead of treating "still checking" as signed out.
+  const sessionReady = useRef(null);
+  if (!sessionReady.current) {
+    let resolve;
+    sessionReady.current = { promise: new Promise((r) => { resolve = r; }), resolve };
+  }
+
   const loadProfile = useCallback(async (userId) => {
+    const supabase = await getSupabase();
     const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).single();
     if (error) {
       console.error('[LEXIS] Failed to load profile:', error);
@@ -22,29 +46,43 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      if (session?.user) loadProfile(session.user.id);
+    let cancelled = false;
+    let listener;
+    getSupabase().then((supabase) => {
+      if (cancelled) return;
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (cancelled) return;
+        setSession(session);
+        sessionReady.current.resolve(session);
+        if (session?.user) loadProfile(session.user.id);
+      });
+
+      ({ data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+        setSession(session);
+        if (session?.user) {
+          loadProfile(session.user.id);
+        } else {
+          setProfile(null);
+        }
+      }));
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-      if (session?.user) {
-        loadProfile(session.user.id);
-      } else {
-        setProfile(null);
-      }
-    });
-
-    return () => listener.subscription.unsubscribe();
+    return () => {
+      cancelled = true;
+      listener?.subscription.unsubscribe();
+    };
   }, [loadProfile]);
 
+  const waitForSession = useCallback(() => sessionReady.current.promise, []);
+
   const signIn = async (email, password) => {
+    const supabase = await getSupabase();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
   };
 
   const signUp = async (email, password, fullName) => {
+    const supabase = await getSupabase();
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -96,6 +134,7 @@ export function AuthProvider({ children }) {
   // accounts still get a profiles row from the on_auth_user_created
   // trigger; Google supplies full_name in the user metadata it reads.
   const signInWithGoogle = async () => {
+    const supabase = await getSupabase();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: `${window.location.origin}/auth` }
@@ -104,6 +143,7 @@ export function AuthProvider({ children }) {
   };
 
   const signOut = async () => {
+    const supabase = await getSupabase();
     await supabase.auth.signOut();
   };
 
@@ -120,7 +160,8 @@ export function AuthProvider({ children }) {
     signUp,
     signInWithGoogle,
     signOut,
-    refreshProfile
+    refreshProfile,
+    waitForSession
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

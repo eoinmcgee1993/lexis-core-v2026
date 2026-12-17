@@ -109,7 +109,7 @@ const TEXT = {
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001';
 
 export default function PricingPage({ navigateTo, lang = 'en' }) {
-  const { session } = useAuth();
+  const { session, waitForSession } = useAuth();
   const [loadingTier, setLoadingTier] = useState(null); // 'weekly' | 'monthly' | null
   const offerOn = launchOfferActive();
   const [error, setError] = useState('');
@@ -149,7 +149,12 @@ export default function PricingPage({ navigateTo, lang = 'en' }) {
   const startCheckout = async (planTier) => {
     setError('');
 
-    if (!session) {
+    // session is undefined while the first check is still running (the
+    // Supabase client now loads after first paint, see AuthContext.jsx), so
+    // wait for the real answer rather than sending a signed-in visitor to
+    // the sign-in page.
+    const current = session === undefined ? await waitForSession() : session;
+    if (!current) {
       navigateTo('/auth');
       return;
     }
@@ -160,7 +165,7 @@ export default function PricingPage({ navigateTo, lang = 'en' }) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`
+          'Authorization': `Bearer ${current.access_token}`
         },
         // lang goes with it so Stripe renders Checkout in the language
         // this page is being read in, rather than in whatever the browser
