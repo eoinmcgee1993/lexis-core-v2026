@@ -9,7 +9,8 @@
 // and <ErrorBoundary> (catches a render-time crash anywhere in the tree,
 // which React's own default behavior would otherwise turn into a silent
 // blank white screen with nothing reported anywhere).
-import { supabase } from './supabaseClient';
+// Imported on demand, not statically: a static import here pulled the whole
+// Supabase client back into the main bundle (see AuthContext.jsx, 17 Dec 2026).
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001';
 
@@ -27,6 +28,7 @@ export function reportError(context, err, extra = {}) {
   (async () => {
     let authHeader = {};
     try {
+      const { supabase } = await import('./supabaseClient');
       const { data } = await supabase.auth.getSession();
       if (data?.session) authHeader = { Authorization: `Bearer ${data.session.access_token}` };
     } catch {

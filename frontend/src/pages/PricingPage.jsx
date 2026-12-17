@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Check, Loader2, AlertCircle, ShieldCheck, Globe } from 'lucide-react';
 import LexisMark from '../components/LexisMark';
 import { useAuth } from '../context/AuthContext';
@@ -109,8 +109,9 @@ const TEXT = {
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001';
 
 export default function PricingPage({ navigateTo, lang = 'en' }) {
-  const { session } = useAuth();
+  const { session, waitForSession } = useAuth();
   const [loadingTier, setLoadingTier] = useState(null); // 'weekly' | 'monthly' | null
+  const checkoutInFlight = useRef(false);
   const offerOn = launchOfferActive();
   const [error, setError] = useState('');
   const [sponsorAdd, setSponsorAdd] = useState(false);
@@ -147,20 +148,34 @@ export default function PricingPage({ navigateTo, lang = 'en' }) {
   // only ever sends which tier was picked, never a price ID, so there's
   // nothing here for a tampered request to substitute.
   const startCheckout = async (planTier) => {
+    // One checkout at a time, from the first tap. The ref, not loadingTier
+    // state, is the guard: a second tap in the same frame still sees the
+    // old state. Without it, taps made while the session check below was
+    // pending (or on the other plan's button) all resumed together and each
+    // created its own Stripe Checkout Session (Codex review, PR #161).
+    if (checkoutInFlight.current) return;
+    checkoutInFlight.current = true;
     setError('');
+    setLoadingTier(planTier);
 
-    if (!session) {
+    // session is undefined while the first check is still running (the
+    // Supabase client now loads after first paint, see AuthContext.jsx), so
+    // wait for the real answer rather than sending a signed-in visitor to
+    // the sign-in page.
+    const current = session === undefined ? await waitForSession() : session;
+    if (!current) {
+      checkoutInFlight.current = false;
+      setLoadingTier(null);
       navigateTo('/auth');
       return;
     }
 
-    setLoadingTier(planTier);
     try {
       const res = await fetch(`${BACKEND_URL}/api/stripe/checkout`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`
+          'Authorization': `Bearer ${current.access_token}`
         },
         // lang goes with it so Stripe renders Checkout in the language
         // this page is being read in, rather than in whatever the browser
@@ -175,6 +190,7 @@ export default function PricingPage({ navigateTo, lang = 'en' }) {
     } catch (err) {
       setError(err.message || 'Could not start checkout. Please try again.');
       reportError('Checkout Start Failed', err, { planTier });
+      checkoutInFlight.current = false;
       setLoadingTier(null);
     }
   };
@@ -352,7 +368,7 @@ export default function PricingPage({ navigateTo, lang = 'en' }) {
             </div>
             <button
               onClick={() => startCheckout('weekly')}
-              disabled={loadingTier === 'weekly'}
+              disabled={loadingTier !== null}
               className="w-full min-h-[48px] py-3.5 bg-lexis-action hover:bg-lexis-action-dark disabled:opacity-60 text-lexis-navy font-semibold rounded-2xl text-sm text-center transition-all flex items-center justify-center space-x-2"
             >
               {loadingTier === 'weekly' ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <span>{t.getStartedNow}</span>}
@@ -374,7 +390,7 @@ export default function PricingPage({ navigateTo, lang = 'en' }) {
             </div>
             <button
               onClick={() => startCheckout('monthly')}
-              disabled={loadingTier === 'monthly'}
+              disabled={loadingTier !== null}
               className="w-full min-h-[44px] py-3 bg-lexis-canvas hover:bg-lexis-ink/5 disabled:opacity-60 border border-lexis-ink/10 text-lexis-ink font-bold rounded-xl text-sm text-center transition-all flex items-center justify-center space-x-2"
             >
               {loadingTier === 'monthly' ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <span>{t.getStartedNow}</span>}
