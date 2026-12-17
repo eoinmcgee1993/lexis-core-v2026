@@ -52,3 +52,7 @@ Background photos in the travel and topic reels are from Unsplash (Unsplash Lice
 - `ay_head`: Marek Okon (https://unsplash.com/@marekokon), https://unsplash.com/photos/ugm-yDj9Hi4
 - `ay_chaiwat`: Hongbin (https://unsplash.com/@hbsun2013), https://unsplash.com/photos/c9lwwUqes90
 - `ay_ruins`: Rowan Heuvel (https://unsplash.com/@insolitus), https://unsplash.com/photos/7LpicIi89aI
+- `food_krapao`: set.sj (https://unsplash.com/@setsj), https://unsplash.com/photos/DJ7f-U14XpM
+- `food_somtam`: sirasit gullasu (https://unsplash.com/@birchphotographer_26), https://unsplash.com/photos/Wcsks8nkUbc
+- `food_tomyum`: Streets of Food (https://unsplash.com/@streets_of_food), https://unsplash.com/photos/oB-C6LiNXf4
+- `food_mango`: Markus Winkler (https://unsplash.com/@markuswinkler), https://unsplash.com/photos/bKrXKkPkhas

@@ -319,6 +319,29 @@ def build_travel2():
         concat(parts, f'thailand-guide-{slug}')
 
 
+# ---- food: 5 dishes to order, and how to say them (17 Dec 2026) -----------
+# Each card is a speaking lesson: the dish in Thai script, how to say it, and
+# one useful extra word. Photos were checked by eye as the named dish (only
+# the tom yum one names it in its Unsplash description); pad thai reuses the
+# series' existing photo.
+DISHES = [
+    ('food_krapao', 'ผัดกะเพรา', 'pad kra-pao', 'Holy basil stir-fry with rice. Add a fried egg: khai dao.'),
+    ('food_somtam', 'ส้มตำ', 'som tam', 'Green papaya salad. Ask for phet noi: a little spicy.'),
+    ('food_tomyum', 'ต้มยำ', 'tom yam', 'Hot and sour soup, often with prawns.'),
+    ('pad_thai', 'ผัดไทย', 'pad thai', 'Stir-fried rice noodles.'),
+    ('food_mango', 'ข้าวเหนียวมะม่วง', 'khao niao ma-muang', 'Mango sticky rice, for dessert.'),
+]
+
+
+def build_food():
+    parts = [intro('food_tomyum', 'Save this before you eat', f'5 Thai dishes\\Nand how to {{\\c{AMBER}}}order them', 'food-intro')]
+    for i, (k, thai, roman, en) in enumerate(DISHES, 1):
+        parts.append(phrase_card(k, thai, roman, en, f'food-{i}', label=f'{i} of 5'))
+    parts.append(phrase_card('food_mango', 'อร่อยมากครับ / ค่ะ', 'a-roi maak khrap / kha', 'Delicious! Say it to the cook.', 'food-phrase', label='One more:'))
+    parts.append(end_card('food-end', CTA_THAI))
+    concat(parts, 'thailand-food-5-dishes')
+
+
 # ---- topic reels (EN + TH) -------------------------------------------------
 TOPICS = [('hospitality', 'HospitalityEnglishPage', 'hotel_desk'), ('interview', 'InterviewEnglishPage', 'interview'),
           ('travel', 'TravelEnglishPage', 'airport'), ('business', 'BusinessEnglishPage', 'office'),
@@ -431,3 +454,4 @@ if __name__ == '__main__':
     if 'topics' in only: build_topics()
     if 'travel' in only: build_travel()
     if 'travel2' in only: build_travel2()
+    if 'food' in only: build_food()
