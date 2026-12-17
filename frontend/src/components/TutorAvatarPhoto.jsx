@@ -138,6 +138,25 @@ function deriveVariantUrls(photoUrl) {
   };
 }
 
+// Each photo also ships as AVIF beside its JPEG (17 Dec 2026). Same 1024px
+// pixels, so the per-frame compositing cost the size rollback above was
+// about is unchanged; only the download shrinks, 620 KB -> 207 KB for the
+// four. Encoded with Pillow at quality 60, 4:4:4: SSIM 0.97 against each
+// JPEG, and the four layers disagree with one another in their unchanging
+// areas no more than the JPEGs do (0.71 vs 0.64 on a 0-255 scale), so
+// blending them adds no shimmer. A browser without AVIF takes the JPEG from
+// <img src>. A missing .avif is not a fallback case: <picture> does not
+// retry the JPEG when the chosen source 404s, it fires onError, so a new
+// photo must ship both files.
+function Photo({ src, onError, className, style }) {
+  return (
+    <picture>
+      <source type="image/avif" srcSet={src.replace(/\.jpg$/i, '.avif')} />
+      <img src={src} alt="" className={className} style={style} draggable={false} onError={onError} />
+    </picture>
+  );
+}
+
 export default function TutorAvatarPhoto({ photoUrl, tutorLevel, openness = null, isConnected, isConnecting, onError, paused = false }) {
   const active = isConnected || isConnecting;
   const [failed, setFailed] = useState(false);
@@ -204,43 +223,35 @@ export default function TutorAvatarPhoto({ photoUrl, tutorLevel, openness = null
 
   return (
     <div className={`relative w-full h-full transition-opacity duration-300 ${active ? 'opacity-100' : 'opacity-70'}`}>
-      <img
+      <Photo
         src={photoUrl}
-        alt=""
         className="absolute inset-0 w-full h-full object-cover"
-        draggable={false}
         onError={() => {
           setFailed(true);
           onError?.();
         }}
       />
       {!variantFailed.open && (
-        <img
+        <Photo
           src={open}
-          alt=""
           className="absolute inset-0 w-full h-full object-cover transition-opacity duration-75 ease-out"
           style={{ opacity: mouthOnlyOpacity }}
-          draggable={false}
           onError={() => markVariantFailed('open')}
         />
       )}
       {!variantFailed.blink && (
-        <img
+        <Photo
           src={blink}
-          alt=""
           className="absolute inset-0 w-full h-full object-cover"
           style={{ opacity: blinkOnlyOpacity }}
-          draggable={false}
           onError={() => markVariantFailed('blink')}
         />
       )}
       {!variantFailed.openBlink && (
-        <img
+        <Photo
           src={openBlink}
-          alt=""
           className="absolute inset-0 w-full h-full object-cover"
           style={{ opacity: bothOpacity }}
-          draggable={false}
           onError={() => markVariantFailed('openBlink')}
         />
       )}
