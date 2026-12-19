@@ -72,7 +72,7 @@ const CHROME = {
     demoHeading: 'She fixes it. You keep talking.',
     demoBody: 'When you make a mistake, LEXIS says the right version back to you and carries on. You hear it, you use it, and the conversation never stops.',
     heroDemoCaption: 'What a real LEXIS session looks like',
-    situationsHeading: 'Practise before the real thing',
+    situationsHeading: 'Practise English for real situations',
     situationsSub: 'ซ้อมก่อนเจอของจริง',
     situations: [
       ['/practice/everyday-english', 'At 7-Eleven', 'ที่เซเว่น', '“Where’s the sunscreen?”'],
@@ -118,8 +118,8 @@ const CHROME = {
     demoHeading: 'เธอช่วยแก้ คุณคุยต่อได้เลย',
     demoBody: 'เมื่อคุณพูดผิด LEXIS จะพูดประโยคที่ถูกให้ฟังแล้วคุยต่อ คุณได้ยิน ได้ลองใช้ และบทสนทนาไม่สะดุด',
     heroDemoCaption: 'ตัวอย่างบทสนทนาจริงกับ LEXIS',
-    situationsHeading: 'ซ้อมก่อนเจอของจริง',
-    situationsSub: 'Practise before the real thing',
+    situationsHeading: 'ฝึกพูดภาษาอังกฤษสำหรับสถานการณ์จริง',
+    situationsSub: 'Practise English for real situations',
     situations: [
       ['/th/practice/everyday-english', 'ที่เซเว่น', 'At 7-Eleven', '“Where’s the sunscreen?”'],
       ['/th/practice/hospitality-english', 'กับแขกที่ทำงาน', 'With a guest at work', '“Could I get a late check-out?”'],
