@@ -36,6 +36,14 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#0D9488" />
+    <!-- Light only, and say so (19 Dec 2026). Without this, Android
+         browsers with forced dark mode (Samsung Internet's dark mode,
+         Chrome's auto-dark) recolour the page themselves: the owner's own
+         phone showed cream as brown, amber as brick red and the LEXIS mark
+         as maroon. "only light" is the opt-out those engines honour; the
+         same declaration is repeated in index.css so it holds even where
+         the meta is not read first. -->
+    <meta name="color-scheme" content="only light" />
 
     <!-- Geo signals — primary audience is Thailand (see backend/app.mjs's
          buildTutorInstructions and README for the product's Thai-youth

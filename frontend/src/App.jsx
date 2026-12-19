@@ -1,6 +1,7 @@
 // frontend/src/App.jsx — client-side router
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import InstallPrompt from './components/InstallPrompt';
 import LandingPage from './pages/LandingPage';
 import PricingPage from './pages/PricingPage';
 import TermsPage from './pages/TermsPage';
@@ -149,6 +150,7 @@ export default function App() {
   return (
     <AuthProvider>
       <RouteController />
+      <InstallPrompt lang={window.location.pathname.startsWith('/th') ? 'th' : 'en'} />
     </AuthProvider>
   );
 }

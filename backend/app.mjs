@@ -239,6 +239,11 @@ const ANALYTICS_EVENTS = new Set([
   // result_card_shared counts how often a learner posts their card, the
   // only signal that it brings anyone.
   'google_signin_started',
+  // 19 Dec 2026: the mobile "add to home screen" bar
+  // (frontend/src/components/InstallPrompt.jsx). Shown vs installed is the
+  // only way to tell whether the bar earns its place on screen.
+  'install_prompt_shown',
+  'app_installed',
   'result_card_shared'
 ]);
 
