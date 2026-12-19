@@ -102,7 +102,11 @@ export default function HeroVideo({ lang = 'en', className = '', shape = 'card' 
       track.oncuechange = mine
         ? () => {
             const cue = track.activeCues && track.activeCues[0];
-            setCaption(cue ? cue.text.replace(/<[^>]+>/g, '') : '');
+            // The browser's own parse of the cue, read back as plain text:
+            // voice and styling tags (<v LEXIS>, <i>) drop out without a
+            // hand-written tag-stripping regex, which CodeQL rightly calls
+            // incomplete. React renders the result as text either way.
+            setCaption(cue ? (cue.getCueAsHTML ? cue.getCueAsHTML().textContent : cue.text) : '');
           }
         : null;
     }
