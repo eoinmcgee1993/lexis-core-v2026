@@ -25,8 +25,8 @@ import LexisMark from './LexisMark';
 import AppLink from './AppLink';
 
 const LABELS = {
-  en: { community: 'Community', pricing: 'Pricing', start: 'Get started', home: 'LEXIS home', toThai: 'Switch page language to Thai' },
-  th: { community: 'Community', pricing: 'ราคา', start: 'เริ่มเลย', home: 'หน้าแรก LEXIS', toEnglish: 'Switch page language to English' }
+  en: { community: 'Community', pricing: 'Pricing', start: 'Try LEXIS free', home: 'LEXIS home', toThai: 'Switch page language to Thai' },
+  th: { community: 'Community', pricing: 'ราคา', start: 'ลองคุยกับ LEXIS ฟรี', home: 'หน้าแรก LEXIS', toEnglish: 'Switch page language to English' }
 };
 
 export default function SiteHeader({ lang = 'en', navigateTo, altPath = null, showStart = true }) {

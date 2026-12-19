@@ -56,7 +56,6 @@ const CHROME = {
   en: {
     pricing: 'Pricing',
     community: 'Community',
-    getStarted: 'Get started',
     heroSub: 'A virtual speaking partner you talk to out loud. She answers straight away and gently fixes your grammar as you go.',
     heroCommunity: `Add ฿${SPONSOR_ADDON_THB} to any pass to help fund speaking practice for Thai students who can’t afford it.`,
     heroCommunityLink: 'How LEXIS Community works',
@@ -103,7 +102,6 @@ const CHROME = {
   th: {
     pricing: 'ราคา',
     community: 'Community',
-    getStarted: 'เริ่มเลย',
     heroSub: 'คู่ฝึกพูดเสมือนที่คุณคุยด้วยเสียงจริง เธอตอบทันที และช่วยแก้ไวยากรณ์ให้อย่างอ่อนโยนระหว่างคุย',
     heroCommunity: `เพิ่ม ฿${SPONSOR_ADDON_THB} ตอนซื้อแพ็กเกจใดก็ได้ เพื่อช่วยสนับสนุนการฝึกพูดให้นักเรียนไทยที่ไม่มีโอกาสเข้าถึง`,
     heroCommunityLink: 'LEXIS Community ทำงานอย่างไร',
