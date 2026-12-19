@@ -1,6 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { ShieldCheck, Globe, ArrowRight, ChevronDown, Play, Mic } from 'lucide-react';
-import LexisMark from '../components/LexisMark';
+import { ShieldCheck, ArrowRight, ChevronDown, Play, Mic } from 'lucide-react';
 import HeroLiveDemo from '../components/HeroLiveDemo';
 import HeroVideo from '../components/HeroVideo';
 import { buildFaqJsonLd, SITE_URL } from '../data/structuredData';
@@ -8,6 +7,7 @@ import { useSeo } from '../lib/useSeo';
 import { FAQS, LANDING_DESCRIPTION_EN, LANDING_DESCRIPTION_TH, PRICING, PRICING_TEASER_EN, PRICING_TEASER_TH, SPONSOR_ADDON_THB } from '../content/facts';
 import AppLink from '../components/AppLink';
 import { useRevealOnScroll } from '../lib/useRevealOnScroll';
+import SiteHeader from '../components/SiteHeader';
 
 // THE 19 DEC 2026 REDESIGN
 //
@@ -225,38 +225,7 @@ export default function LandingPage({ navigateTo, lang = 'en' }) {
       {/* 1. Hero: dark, centred, her video in a ring. The header sits on the
           same ink ground so the first screen is one calm piece. */}
       <div className="bg-lexis-ink text-white">
-        <header className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            {/* The ink tile on an ink ground: a hairline ring keeps its edge. */}
-            <LexisMark className="w-10 h-10 flex-shrink-0 rounded-[24%] ring-1 ring-white/20" />
-            <span className="text-lg sm:text-xl font-display font-semibold whitespace-nowrap">LEXIS</span>
-          </div>
-          {/* Four controls must fit 375px (re-audit: never hide Pricing on
-              phones). Community joined them on 19 Dec: on a phone it
-              collapses with the language toggle to an icon-width label. */}
-          <nav className="flex items-center gap-1 sm:gap-5 flex-shrink-0 text-xs sm:text-sm">
-            <AppLink to={communityPath} navigateTo={navigateTo} className="flex items-center min-h-[44px] px-1.5 text-white/85 hover:text-white">
-              {c.community}
-            </AppLink>
-            <AppLink to={pricingPath} navigateTo={navigateTo} className="flex items-center min-h-[44px] px-1.5 text-white/85 hover:text-white">
-              {c.pricing}
-            </AppLink>
-            <AppLink
-              to={lang === 'en' ? '/th' : '/'} navigateTo={navigateTo}
-              aria-label={lang === 'en' ? 'Switch page language to Thai' : 'Switch page language to English'}
-              className="flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-1.5 text-white/85 hover:text-white"
-            >
-              <Globe className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline">{lang === 'en' ? 'ไทย' : 'English'}</span>
-            </AppLink>
-            <button
-              onClick={goPractice}
-              className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] bg-lexis-action hover:bg-lexis-action-dark text-lexis-navy font-semibold rounded-full whitespace-nowrap transition-colors"
-            >
-              {c.getStarted}
-            </button>
-          </nav>
-        </header>
+        <SiteHeader lang={lang} navigateTo={navigateTo} altPath={lang === 'en' ? '/th' : '/'} />
 
         <section className="w-full max-w-6xl mx-auto px-6 pt-1 pb-20 md:pt-10 md:pb-28 flex flex-col items-center text-center">
           <HeroVideo lang={lang} shape="circle" className="w-44 sm:w-60 md:w-72" />
