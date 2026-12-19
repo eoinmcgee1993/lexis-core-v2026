@@ -25,7 +25,7 @@ export default function PrivacyPage({ navigateTo }) {
 
   useSeo({
     title: 'Privacy Policy | LEXIS',
-    description: 'What LEXIS collects, what happens to your voice during a session, and what is and is not stored.',
+    description: 'What LEXIS collects, what happens to your voice during a session, what is and is not stored, how long it is kept, and how to ask for it to be deleted.',
     canonical: pageUrl,
     jsonLd: { 'jsonld-faq': faqJsonLd, 'jsonld-breadcrumb': breadcrumbJsonLd }
   });

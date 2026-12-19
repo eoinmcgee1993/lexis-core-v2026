@@ -16,7 +16,9 @@ import AppLink from '../components/AppLink';
 export default function TermsPage({ navigateTo }) {
   useSeo({
     title: 'Terms of Service | LEXIS',
-    description: 'The terms for using LEXIS and subscribing to a paid plan.',
+    // One-off passes since 2 Sep 2026; this said "subscribing to a paid plan"
+    // until the 19 Dec SEO audit, a commercial claim that was no longer true.
+    description: `The terms for using LEXIS: the free ${TRIAL.minutes}-minute trial, one-off ${PRICING.weekly.days}-day and ${PRICING.monthly.days}-day passes that never auto-renew, fair use, and your account.`,
     canonical: `${SITE_URL}/terms`,
     jsonLd: { 'jsonld-breadcrumb': buildBreadcrumbJsonLd('Terms of Service', `${SITE_URL}/terms`) }
   });

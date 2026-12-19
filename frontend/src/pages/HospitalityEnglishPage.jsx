@@ -108,7 +108,7 @@ export default function HospitalityEnglishPage({ navigateTo, lang = 'en' }) {
       : 'Practice Hotel & Hospitality English Out Loud | LEXIS',
     description: lang === 'th'
       ? `ฝึกพูดภาษาอังกฤษสำหรับงานโรงแรม ร้านอาหาร และท่องเที่ยว ต้อนรับแขก เช็คอิน รับออเดอร์ และรับมือคำขอ โดย LEXIS รับบทเป็นแขก ทดลองใช้ฟรี ${TRIAL.minutes} นาที ไม่ต้องผูกบัตร`
-      : `Practice hotel and hospitality English out loud: check-ins, taking orders, guest requests and complaints, with LEXIS playing the guest. Free ${TRIAL.minutes}-minute trial, no card required.`,
+      : `Practice hotel and hospitality English out loud: check-ins, orders, guest requests and complaints, with LEXIS as the guest. Free ${TRIAL.minutes}-min trial, no card.`,
     canonical: pageUrl,
     htmlLang: lang,
     hreflang: [

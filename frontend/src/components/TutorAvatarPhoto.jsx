@@ -152,7 +152,7 @@ function Photo({ src, onError, className, style }) {
   return (
     <picture>
       <source type="image/avif" srcSet={src.replace(/\.jpg$/i, '.avif')} />
-      <img src={src} alt="" className={className} style={style} draggable={false} onError={onError} />
+      <img src={src} alt="" width="1024" height="1024" className={className} style={style} draggable={false} onError={onError} />
     </picture>
   );
 }

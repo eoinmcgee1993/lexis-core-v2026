@@ -129,7 +129,11 @@ export default function PricingPage({ navigateTo, lang = 'en' }) {
     [lang, thUrl, enUrl]
   );
   useSeo({
-    title: lang === 'th' ? 'ราคา | LEXIS' : 'Pricing | LEXIS',
+    // Prices in the title (19 Dec SEO audit): "Pricing | LEXIS" named nothing
+    // anyone searches for. Numbers from facts.js, never typed.
+    title: lang === 'th'
+      ? `ราคา: ฿${PRICING.weekly.thb} ใช้ ${PRICING.weekly.days} วัน หรือ ฿${PRICING.monthly.thb} ใช้ ${PRICING.monthly.days} วัน | LEXIS`
+      : `Pricing: ฿${PRICING.weekly.thb} for ${PRICING.weekly.days} Days or ฿${PRICING.monthly.thb} for ${PRICING.monthly.days} Days | LEXIS`,
     description: lang === 'th' ? PRICING_DESCRIPTION_TH : PRICING_DESCRIPTION_EN,
     canonical: lang === 'th' ? thUrl : enUrl,
     htmlLang: lang,
@@ -215,7 +219,7 @@ export default function PricingPage({ navigateTo, lang = 'en' }) {
             /th/pricing were the only two with a broken outline. */}
         <h1 className="font-display font-semibold text-3xl md:text-[2.5rem] leading-[1.15] text-center mb-4 text-lexis-ink text-balance">{t.heading}</h1>
         <p className="text-center text-base text-lexis-ink/75 max-w-xl mx-auto">{t.sub}</p>
-        <p className="text-center text-xs text-lexis-ink/65 mt-2 mb-12 md:mb-16">
+        <p className="text-center text-sm text-lexis-ink/65 mt-2 mb-12 md:mb-16">
           {t.vat}
         </p>
 
@@ -317,7 +321,7 @@ export default function PricingPage({ navigateTo, lang = 'en' }) {
                   however split across sessions). The second half earns its
                   place independently — people assume a free trial resets
                   daily, and this one does not. */}
-              <p className="text-[11px] leading-snug text-lexis-ink/45 mb-5">{t.freeTrialNote(TRIAL.minutes)}</p>
+              <p className="text-xs leading-snug text-lexis-ink/65 mb-5">{t.freeTrialNote(TRIAL.minutes)}</p>
               <ul className="text-sm space-y-3.5 text-lexis-ink/75 mb-8">
                 <li className="flex items-start gap-2.5"><Check className="w-4 h-4 text-teal-600 flex-shrink-0 mt-0.5" aria-hidden="true" /><span>{t.freeTrialFeature1(TRIAL.minutes)}</span></li>
                 <li className="flex items-start gap-2.5"><Check className="w-4 h-4 text-teal-600 flex-shrink-0 mt-0.5" aria-hidden="true" /><span>{t.freeTrialFeature2}</span></li>
@@ -343,7 +347,7 @@ export default function PricingPage({ navigateTo, lang = 'en' }) {
               {offerOn && (
                 <p className="text-sm font-semibold text-lexis-action-dark mb-2">{t.offerPrice(LAUNCH_OFFER_PRICE_THB, LAUNCH_OFFER.code)}</p>
               )}
-              <p className="text-[11px] leading-snug text-lexis-ink/45 mb-5">{t.noRenew}</p>
+              <p className="text-xs leading-snug text-lexis-ink/65 mb-5">{t.noRenew}</p>
               <ul className="text-sm space-y-3.5 text-lexis-ink/75 mb-8">
                 <li className="flex items-start gap-2.5"><Check className="w-4 h-4 text-teal-600 flex-shrink-0 mt-0.5" aria-hidden="true" /><span>{t.weeklyFeature1}</span></li>
                 <li className="flex items-start gap-2.5"><Check className="w-4 h-4 text-teal-600 flex-shrink-0 mt-0.5" aria-hidden="true" /><span>{t.weeklyFeature2}</span></li>
@@ -365,7 +369,7 @@ export default function PricingPage({ navigateTo, lang = 'en' }) {
               <h2 className="font-display font-semibold text-xl text-teal-700 mb-2">{t.monthlyTitle}</h2>
               <p className="text-sm text-lexis-ink/70 mb-6">{t.monthlySub(FAIR_USE.monthly.minutes)}</p>
               <div className="font-display font-semibold text-5xl text-lexis-ink mb-2 tracking-tight">฿{PRICING.monthly.thb} <span className="font-sans text-xs font-normal text-lexis-ink/45 tracking-normal">{t.perMonth}</span></div>
-              <p className="text-[11px] leading-snug text-lexis-ink/45 mb-5">{t.noRenewMonthly}</p>
+              <p className="text-xs leading-snug text-lexis-ink/65 mb-5">{t.noRenewMonthly}</p>
               <ul className="text-sm space-y-3.5 text-lexis-ink/75 mb-8">
                 <li className="flex items-start gap-2.5"><Check className="w-4 h-4 text-teal-600 flex-shrink-0 mt-0.5" aria-hidden="true" /><span>{t.monthlyFeature1(MONTHLY_MINUTES_MULTIPLE)}</span></li>
                 <li className="flex items-start gap-2.5"><Check className="w-4 h-4 text-teal-600 flex-shrink-0 mt-0.5" aria-hidden="true" /><span>{t.monthlyFeature2}</span></li>
@@ -396,12 +400,12 @@ export default function PricingPage({ navigateTo, lang = 'en' }) {
             So this line no longer repeats the numbers, which are three
             inches above it. It says the thing the numbers do not: that the
             ceiling is real, and what actually happens when you hit it. */}
-        <p className="text-center text-xs text-lexis-ink/65 mt-8">
+        <p className="text-center text-sm text-lexis-ink/65 mt-8">
           {t.fairUse()}
         </p>
 
         {!session && (
-          <p className="text-center text-xs text-lexis-ink/65 mt-4">
+          <p className="text-center text-sm text-lexis-ink/65 mt-4">
             {t.signInNote}
           </p>
         )}

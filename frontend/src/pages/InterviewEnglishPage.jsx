@@ -82,7 +82,7 @@ export default function InterviewEnglishPage({ navigateTo, lang = 'en' }) {
       : 'Practice English for Job Interviews Out Loud | LEXIS',
     description: lang === 'th'
       ? `ฝึกตอบคำถามสัมภาษณ์งานจริงด้วยเสียงพูดภาษาอังกฤษ พร้อมคำแนะนำแบบเรียลไทม์อย่างอ่อนโยน ทดลองใช้ฟรี ${TRIAL.minutes} นาที ไม่ต้องผูกบัตร`
-      : `Practice answering real interview questions out loud in English, with gentle real-time corrections. Free ${TRIAL.minutes}-minute trial, no card required.`,
+      : `Practice answering real job interview questions out loud in English, with gentle real-time corrections as you go. Free ${TRIAL.minutes}-minute trial, no card required.`,
     canonical: pageUrl,
     htmlLang: lang,
     hreflang: [

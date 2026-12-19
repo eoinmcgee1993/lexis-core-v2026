@@ -108,7 +108,7 @@ export default function TravelEnglishPage({ navigateTo, lang = 'en' }) {
   useSeo({
     title: lang === 'th'
       ? 'ฝึกพูดภาษาอังกฤษเพื่อการเดินทาง | LEXIS'
-      : 'Practice Travel English Out Loud | LEXIS',
+      : 'Practice Travel English Out Loud: Hotels & Airports | LEXIS',
     description: lang === 'th'
       ? `ฝึกพูดภาษาอังกฤษเพื่อการเดินทางออกเสียงจริง โรงแรม ถามทาง สั่งอาหาร และสนามบิน พร้อมคำแนะนำแบบเรียลไทม์อย่างอ่อนโยน ทดลองใช้ฟรี ${TRIAL.minutes} นาที ไม่ต้องผูกบัตร`
       : `Practice travel English out loud, hotels, directions, ordering food, and airports, with gentle real-time corrections. Free ${TRIAL.minutes}-minute trial, no card required.`,
