@@ -36,12 +36,12 @@
 // exactly — no fabricated numbers, no charity framing, in either
 // language.
 import React, { useMemo } from 'react';
-import { ArrowLeft, Heart, Building2, Mail, Target, Coins, ArrowRight, Globe } from 'lucide-react';
-import LexisMark from '../components/LexisMark';
+import { Heart, Building2, Mail, Coins, ArrowRight } from 'lucide-react';
 import { useSeo } from '../lib/useSeo';
 import { SITE_URL, buildBreadcrumbJsonLd } from '../data/structuredData';
 import { SPONSOR_ADDON_THB } from '../content/facts';
 import AppLink from '../components/AppLink';
+import SiteHeader from '../components/SiteHeader';
 
 const TEXT = {
   en: {
@@ -120,26 +120,8 @@ export default function CommunityPage({ navigateTo, lang = 'en' }) {
   });
 
   return (
-    <div className="min-h-[100dvh] lexis-canvas-gradient text-lexis-ink font-sans flex flex-col">
-      <header className="w-full max-w-6xl mx-auto p-6 flex items-center justify-between border-b border-lexis-ink/10">
-        <AppLink
-          to={lang === 'th' ? '/th' : '/'} navigateTo={navigateTo} className="flex items-center space-x-2 text-sm text-lexis-ink/70 hover:text-lexis-ink transition-colors"
-          >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          <span>{t.home}</span>
-        </AppLink>
-        <div className="flex items-center space-x-3">
-          <LexisMark className="w-9 h-9" />
-          <span className="text-lg font-display font-semibold text-lexis-ink">LEXIS</span>
-        </div>
-        <AppLink
-          to={lang === 'en' ? thUrl.replace(SITE_URL, '') : enUrl.replace(SITE_URL, '')} navigateTo={navigateTo} aria-label={lang === 'en' ? 'Switch page language to Thai' : 'Switch page language to English'}
-          className="flex items-center gap-1 text-xs text-lexis-ink/70 hover:text-lexis-ink transition-colors min-h-[44px] px-1"
-          >
-          <Globe className="w-4 h-4 text-teal-700" aria-hidden="true" />
-          <span>{lang === 'en' ? 'ไทย' : 'EN'}</span>
-        </AppLink>
-      </header>
+    <div className="min-h-[100dvh] bg-lexis-canvas text-lexis-ink font-sans flex flex-col">
+      <SiteHeader lang={lang} navigateTo={navigateTo} altPath={lang === 'en' ? thUrl.replace(SITE_URL, '') : enUrl.replace(SITE_URL, '')} />
 
       {/* 27 Sep 2026 (owner: the site is "still a bit bleak"). The intro and
           LEXIS's own video now sit side by side in the site's one content
@@ -147,12 +129,11 @@ export default function CommunityPage({ navigateTo, lang = 'en' }) {
           stacked in a 3xl column that left two thirds of a desktop screen
           empty. The video keeps its controls: it is a spoken statement,
           not decoration (see below). */}
-      <section className="lexis-clip-x lexis-hero-glow w-full max-w-6xl mx-auto px-6 pt-12 md:pt-20 pb-16 grid md:grid-cols-12 gap-10 md:gap-12 items-center">
+      <section className="lexis-clip-x w-full max-w-6xl mx-auto px-6 pt-12 md:pt-20 pb-16 grid md:grid-cols-12 gap-10 md:gap-12 items-center">
         <div className="md:col-span-7 text-center md:text-left">
-        <div className="inline-flex items-center space-x-2 px-3 py-1 bg-teal-600/10 border border-teal-600/20 rounded-full text-xs text-teal-700 mb-6">
-          <Heart className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{t.badge}</span>
-        </div>
+        {/* 19 Dec 2026: a plain label, as on the homepage, not a pill badge
+            with an icon (the owner's "generic AI" complaint). */}
+        <p className="text-sm font-semibold tracking-wide uppercase text-teal-700 mb-4">{t.badge}</p>
         <h1 className="font-display font-semibold text-5xl md:text-7xl leading-[0.98] text-balance text-lexis-ink">
           {t.h1}
         </h1>
@@ -207,10 +188,9 @@ export default function CommunityPage({ navigateTo, lang = 'en' }) {
             <p className="mt-3 text-base">{t.fundedBody}</p>
           </div>
 
-          <div className="bg-white border-2 border-teal-600/30 rounded-2xl p-6 flex items-start gap-4 shadow-sm">
-            <div className="p-2.5 bg-teal-600/10 border border-teal-600/20 rounded-xl text-teal-700 flex-shrink-0">
-              <Target className="w-5 h-5" aria-hidden="true" />
-            </div>
+          {/* The goal under a teal rule instead of in a bordered card with
+              an icon chip (19 Dec 2026, same reason as the label above). */}
+          <div className="border-t-2 border-teal-600 pt-6">
             <div>
               <h2 className="font-display font-semibold text-lg text-lexis-ink">{t.goalHeading}</h2>
               <p className="mt-2 text-sm text-lexis-ink/75 leading-relaxed">{t.goalBody}</p>

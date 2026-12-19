@@ -1,6 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Check, Loader2, AlertCircle, ShieldCheck, Globe } from 'lucide-react';
-import LexisMark from '../components/LexisMark';
+import { Check, Loader2, AlertCircle, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { buildBreadcrumbJsonLd, buildOffersJsonLd, SITE_URL } from '../data/structuredData';
 import { useSeo } from '../lib/useSeo';
@@ -8,6 +7,7 @@ import { trackEvent } from '../lib/analytics';
 import { reportError } from '../lib/errorReporting';
 import { FAIR_USE, LAUNCH_OFFER, LAUNCH_OFFER_PRICE_THB, launchOfferActive, MONTHLY_MINUTES_MULTIPLE, PRICING, PRICING_DESCRIPTION_EN, PRICING_DESCRIPTION_TH, SPONSOR_ADDON_THB, TRIAL, VAT } from '../content/facts';
 import AppLink from '../components/AppLink';
+import SiteHeader from '../components/SiteHeader';
 
 // Display-language chrome strings for this page — Stage 4 (real /th and
 // /th/pricing routes, not a client-side toggle). Mirrors the same
@@ -196,36 +196,14 @@ export default function PricingPage({ navigateTo, lang = 'en' }) {
   };
 
   return (
-    <div className="min-h-[100dvh] lexis-canvas-gradient text-lexis-ink font-sans flex flex-col">
-      <header className="w-full max-w-6xl mx-auto p-6 flex items-center justify-between border-b border-lexis-ink/10 gap-2">
-        <AppLink
-          to={lang === 'th' ? '/th' : '/'} navigateTo={navigateTo} className="flex items-center space-x-2 text-sm text-lexis-ink/70 hover:text-lexis-ink transition-colors flex-shrink-0"
-          >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          <span>{t.home}</span>
-        </AppLink>
-        <div className="flex items-center space-x-3">
-          <LexisMark className="w-9 h-9" />
-          <span className="text-lg font-display font-semibold text-lexis-ink">
-            LEXIS
-          </span>
-        </div>
-        {/* Language toggle — navigates between /pricing and /th/pricing
-            (Stage 4), same pattern as LandingPage.jsx's header toggle. */}
-        <AppLink
-          to={lang === 'th' ? '/pricing' : '/th/pricing'} navigateTo={navigateTo} aria-label={lang === 'en' ? 'Switch page language to Thai' : 'Switch page language to English'}
-          className="flex items-center justify-center gap-2 bg-white border border-lexis-ink/10 rounded-xl text-xs text-lexis-ink/70 hover:border-teal-600/40 transition-all min-h-[44px] min-w-[44px] px-2.5 flex-shrink-0"
-          >
-          <Globe className="w-4 h-4 text-teal-700 flex-shrink-0" aria-hidden="true" />
-          <span className="hidden sm:inline">{lang === 'en' ? 'ไทย' : 'English'}</span>
-        </AppLink>
-      </header>
+    <div className="min-h-[100dvh] bg-lexis-canvas text-lexis-ink font-sans flex flex-col">
+      <SiteHeader lang={lang} navigateTo={navigateTo} altPath={lang === 'th' ? '/pricing' : '/th/pricing'} />
 
       {/* Same max-w-6xl content edge as the landing page. Type scale lifted
           across the board: a pricing page whose headline is text-2xl and
           whose feature list is text-xs reads as a settings screen, not as
           the page where someone decides to pay. */}
-      <section className="lexis-clip-x lexis-hero-glow flex-1 w-full max-w-6xl mx-auto px-6 py-16 md:py-20">
+      <section className="lexis-clip-x flex-1 w-full max-w-6xl mx-auto px-6 py-16 md:py-20">
         {/* The three plan names below are h2, not h3 (4 Sep 2026). They were
             h3 under this h1 with no h2 anywhere on the page, so the outline
             jumped a level: a screen reader announces a missing rank, and a

@@ -13,12 +13,12 @@
 // stay in English on both language versions, like the other practice
 // pages: they are what the student says, not page chrome.
 import React, { useMemo } from 'react';
-import { ArrowLeft, Mic, ConciergeBell, TrendingUp, Globe } from 'lucide-react';
-import LexisMark from '../components/LexisMark';
+import { Mic, ConciergeBell, TrendingUp } from 'lucide-react';
 import { useSeo } from '../lib/useSeo';
 import { SITE_URL, buildBreadcrumbJsonLd, buildTopicFaqJsonLd } from '../data/structuredData';
 import { TRIAL } from '../content/facts';
 import AppLink from '../components/AppLink';
+import SiteHeader from '../components/SiteHeader';
 
 const PRACTICE_PROMPTS = [
   '"Good afternoon, welcome. May I see your passport, please?"',
@@ -123,26 +123,8 @@ export default function HospitalityEnglishPage({ navigateTo, lang = 'en' }) {
   });
 
   return (
-    <div className="min-h-[100dvh] lexis-canvas-gradient text-lexis-ink font-sans flex flex-col">
-      <header className="w-full max-w-3xl mx-auto p-6 flex items-center justify-between border-b border-lexis-ink/10">
-        <AppLink
-          to={lang === 'th' ? '/th' : '/'} navigateTo={navigateTo} className="flex items-center space-x-2 text-sm text-lexis-ink/70 hover:text-lexis-ink transition-colors"
-          >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          <span>{t.home}</span>
-        </AppLink>
-        <div className="flex items-center space-x-3">
-          <LexisMark className="w-9 h-9" />
-          <span className="text-lg font-display font-semibold text-lexis-ink">LEXIS</span>
-        </div>
-        <AppLink
-          to={lang === 'en' ? thUrl.replace(SITE_URL, '') : enUrl.replace(SITE_URL, '')} navigateTo={navigateTo} aria-label={lang === 'en' ? 'Switch page language to Thai' : 'Switch page language to English'}
-          className="flex items-center gap-1 text-xs text-lexis-ink/70 hover:text-lexis-ink transition-colors min-h-[44px] px-1"
-          >
-          <Globe className="w-4 h-4 text-teal-700" aria-hidden="true" />
-          <span>{lang === 'en' ? 'ไทย' : 'EN'}</span>
-        </AppLink>
-      </header>
+    <div className="min-h-[100dvh] bg-lexis-canvas text-lexis-ink font-sans flex flex-col">
+      <SiteHeader lang={lang} navigateTo={navigateTo} altPath={lang === 'en' ? thUrl.replace(SITE_URL, '') : enUrl.replace(SITE_URL, '')} />
 
       <section className="flex-1 w-full max-w-3xl mx-auto px-6 py-12">
         <h1 className="font-display font-semibold text-3xl md:text-4xl mb-3 text-lexis-ink leading-tight">
