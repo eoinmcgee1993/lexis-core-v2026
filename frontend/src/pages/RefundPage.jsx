@@ -22,7 +22,9 @@ import { PRICING } from '../content/facts';
 export default function RefundPage({ navigateTo }) {
   useSeo({
     title: 'Refund & Cancellation Policy | LEXIS',
-    description: 'How cancelling a LEXIS plan works and the current refund policy.',
+    // Was "How cancelling a LEXIS plan works": there are no plans to cancel
+    // since passes replaced subscriptions (19 Dec SEO audit).
+    description: 'LEXIS passes are one-off payments that never auto-renew, so there is nothing to cancel. What happens to unused days, and why passes are not refunded.',
     canonical: `${SITE_URL}/refund`,
     jsonLd: { 'jsonld-breadcrumb': buildBreadcrumbJsonLd('Refund & Cancellation Policy', `${SITE_URL}/refund`) }
   });

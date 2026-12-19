@@ -126,7 +126,7 @@ export default function EverydayEnglishPage({ navigateTo, lang = 'en' }) {
       : 'Practice Everyday English Conversation Out Loud | LEXIS',
     description: lang === 'th'
       ? `ฝึกพูดภาษาอังกฤษในชีวิตประจำวันออกเสียงจริง กิจวัตร ครอบครัว งานอดิเรก และอาหาร พร้อมคำแนะนำอย่างอ่อนโยน ทดลองฟรี ${TRIAL.minutes} นาที`
-      : `Practice everyday English out loud: routine, family, hobbies, food and weather, with gentle real-time corrections. Free ${TRIAL.minutes}-min trial.`,
+      : `Practice everyday English conversation out loud: routine, family, hobbies, food and weather, with gentle real-time corrections. Free ${TRIAL.minutes}-min trial, no card.`,
     canonical: pageUrl,
     htmlLang: lang,
     hreflang: [

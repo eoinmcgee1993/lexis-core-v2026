@@ -112,10 +112,10 @@ export default function BusinessEnglishPage({ navigateTo, lang = 'en' }) {
   useSeo({
     title: lang === 'th'
       ? 'ฝึกพูดภาษาอังกฤษเพื่อการทำงาน | LEXIS'
-      : 'Practice Business English Out Loud | LEXIS',
+      : 'Practice Business English Out Loud for Meetings | LEXIS',
     description: lang === 'th'
       ? `ฝึกพูดภาษาอังกฤษในที่ทำงานออกเสียงจริง การประชุม อีเมล และคุยเล่นกับเพื่อนร่วมงาน พร้อมคำแนะนำแบบเรียลไทม์อย่างอ่อนโยน ทดลองใช้ฟรี ${TRIAL.minutes} นาที ไม่ต้องผูกบัตร`
-      : `Practice workplace English out loud: meetings, emails and small talk, with gentle real-time corrections. Free ${TRIAL.minutes}-min trial, no card.`,
+      : `Practice workplace English out loud: meetings, follow-up emails, describing your job and small talk, with gentle real-time corrections. Free ${TRIAL.minutes}-min trial.`,
     canonical: pageUrl,
     htmlLang: lang,
     hreflang: [
