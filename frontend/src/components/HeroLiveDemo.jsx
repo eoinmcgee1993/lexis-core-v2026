@@ -331,7 +331,13 @@ function useSimulatedTutorLevel(isTalking) {
 
 export default function HeroLiveDemo({ direction, caption }) {
   const script = SCRIPTS[direction] || SCRIPTS.en;
-  const [step, setStep] = useState(0);
+  // Starts on the FINISHED exchange, not the opening line (19 Dec, design
+  // critique): the opening step is one bubble in a 168px box, and that is
+  // what the prerendered page, a screenshot, and anyone scrolling down to it
+  // saw first: an empty-looking panel. Holding the full exchange for
+  // END_PAUSE_MS and then wrapping to the top is the same loop, entered at
+  // its fullest point.
+  const [step, setStep] = useState(script.length - 1);
   // Muted by default: browsers block autoplaying audio-with-sound anyway,
   // and a marketing page that starts talking at a visitor unasked is a bad
   // experience even where the browser would allow it. The visitor opts in.
@@ -351,9 +357,13 @@ export default function HeroLiveDemo({ direction, caption }) {
   // motion preference changes. Under reduced motion that is the finished
   // exchange, held still: same information as the full loop, no animation,
   // and a better fallback than freezing on the opening line alone.
-  // Otherwise it is the top of the loop, so a language toggle restarts it.
+  // With motion allowed it is the same finished exchange, held for one end
+  // pause, after which the loop wraps to the top; a language toggle restarts
+  // it from there.
   useEffect(() => {
-    setStep(prefersReducedMotion ? script.length - 1 : 0);
+    // Both cases now start on the finished exchange (see the useState above);
+    // with motion allowed the step timer then wraps to the opening line.
+    setStep(script.length - 1);
     // pick up the new-language srcs (see LINE_AUDIO) before the next play()
     openingRef.current?.load();
     followupRef.current?.load();
@@ -402,6 +412,11 @@ export default function HeroLiveDemo({ direction, caption }) {
   // Having both try to drive the elements is how you get a clip restarting
   // over itself on a single tap.
   function toggleMute() {
+    // Unmuting while the loop is running jumps it to the opening line, so her
+    // voice and the transcript start together. Without this, unmuting during
+    // the opening hold (see the useState above) played the opening clip over
+    // the finished exchange and then again when the loop wrapped.
+    if (muted && animating) setStep(0);
     setMuted((wasMuted) => !wasMuted);
   }
 

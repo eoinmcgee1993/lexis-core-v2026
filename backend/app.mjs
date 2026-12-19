@@ -244,7 +244,12 @@ const ANALYTICS_EVENTS = new Set([
   // only way to tell whether the bar earns its place on screen.
   'install_prompt_shown',
   'app_installed',
-  'result_card_shared'
+  'result_card_shared',
+  // 19 Dec 2026: the one-question feedback prompt
+  // (frontend/src/components/QuickFeedback.jsx). LEXIS had no way to hear
+  // from a user at all: no feedback table, no form, and five practice
+  // sessions ever. See FEEDBACK_REASONS below for what it accepts.
+  'feedback_given'
 ]);
 
 // The allowlist above stops an unrecognised EVENT NAME; it says nothing
@@ -288,8 +293,24 @@ const ANALYTICS_METADATA_SCHEMA = {
   // `via` is 'browser' (Chromium's appinstalled) or 'standalone' (the first
   // launch from the home screen, the only signal Safari gives).
   install_prompt_shown: { lang: 'string', ...SOURCE_KEYS },
-  app_installed: { lang: 'string', via: 'string', ...SOURCE_KEYS }
+  app_installed: { lang: 'string', via: 'string', ...SOURCE_KEYS },
+  // `where` and `reason` are checked against FEEDBACK_REASONS in
+  // sanitiseMetadata(); `note` is the optional free-text box.
+  feedback_given: { where: 'string', reason: 'string', note: 'string', ...SOURCE_KEYS }
 };
+
+// The answers each feedback prompt offers, by where it is shown. Mirrors
+// QUESTIONS in frontend/src/components/QuickFeedback.jsx: an answer the
+// page offers but this map lacks is dropped (the row keeps only the note),
+// so add both sides together. Codes, not labels, so English and Thai
+// answers count together in one query (docs/feedback-report.sql).
+const FEEDBACK_REASONS = {
+  session_end: new Set(['helpful', 'too_hard', 'too_easy', 'misheard', 'tech']),
+  checkout_cancel: new Set(['price', 'try_first', 'payment', 'unsure', 'later'])
+};
+// Long enough for a sentence, short enough that the box can't become a
+// place to paste documents. The 100-char cap below is for labels, not prose.
+const FEEDBACK_NOTE_MAX = 280;
 
 function sanitiseMetadata(event, raw) {
   const schema = ANALYTICS_METADATA_SCHEMA[event];
@@ -303,7 +324,20 @@ function sanitiseMetadata(event, raw) {
       if (slug) out[key] = slug;
       continue;
     }
+    if (event === 'feedback_given' && key === 'note') {
+      const note = value.replace(/\s+/g, ' ').trim().slice(0, FEEDBACK_NOTE_MAX);
+      if (note) out.note = note;
+      continue;
+    }
     out[key] = typeof value === 'string' ? value.slice(0, 100) : value;
+  }
+  // feedback_given: an unknown `where` drops the answer AND the note (we
+  // couldn't say what question it answered); an unknown `reason` drops just
+  // the reason, keeping a note the person took the time to write.
+  if (event === 'feedback_given') {
+    const allowed = FEEDBACK_REASONS[out.where];
+    if (!allowed) { delete out.where; delete out.reason; delete out.note; }
+    else if (!allowed.has(out.reason)) delete out.reason;
   }
   return out;
 }

@@ -127,6 +127,28 @@ console.log('\n--- same limits as the other source keys ---');
   check('an object is dropped', row && !('cnt' in row.metadata), JSON.stringify(row?.metadata));
 }
 
+console.log('\n--- feedback_given: answers are allowlisted, the note is bounded ---');
+{
+  let { status, row } = await send('feedback_given', { where: 'checkout_cancel', reason: 'price', note: '  too   much\nfor me  ', cnt: 'ad-07' });
+  check('a valid answer is stored with its note and source', status === 204 &&
+    canon(row?.metadata || {}) === canon({ where: 'checkout_cancel', reason: 'price', note: 'too much for me', cnt: 'ad-07' }), JSON.stringify(row?.metadata));
+
+  ({ row } = await send('feedback_given', { where: 'session_end', reason: 'price' }));
+  check('a reason from the other question is dropped', row && row.metadata.where === 'session_end' && !('reason' in row.metadata), JSON.stringify(row?.metadata));
+
+  ({ row } = await send('feedback_given', { where: 'session_end', reason: 'nope', note: 'mic cut out' }));
+  check('an unknown reason keeps the note', row?.metadata?.note === 'mic cut out' && !('reason' in row.metadata), JSON.stringify(row?.metadata));
+
+  ({ row } = await send('feedback_given', { where: 'homepage', reason: 'price', note: 'hi' }));
+  check('an unknown question drops answer and note', row && !('where' in row.metadata) && !('reason' in row.metadata) && !('note' in row.metadata), JSON.stringify(row?.metadata));
+
+  ({ row } = await send('feedback_given', { where: 'session_end', reason: 'helpful', note: 'ก'.repeat(500) }));
+  check('note capped at 280 characters, Thai kept', row?.metadata?.note === 'ก'.repeat(280), `(${row?.metadata?.note?.length})`);
+
+  ({ row } = await send('feedback_given', { where: 'session_end', reason: 'helpful', note: '   ' }));
+  check('a blank note is not stored', row && !('note' in row.metadata), JSON.stringify(row?.metadata));
+}
+
 server.close();
 supabaseSrv.close();
 

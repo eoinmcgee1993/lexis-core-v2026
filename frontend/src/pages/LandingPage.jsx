@@ -157,12 +157,12 @@ const CHROME = {
 // via pricingTeaser, never typed here.
 const HERO = {
   en: {
-    en: { heroTitle: 'Meet LEXIS, your English speaking partner', cta: 'Start talking free', pricingTeaser: PRICING_TEASER_EN },
-    th: { heroTitle: 'รู้จัก LEXIS คู่ฝึกพูดภาษาอังกฤษของคุณ', cta: 'เริ่มคุยฟรี', pricingTeaser: PRICING_TEASER_TH }
+    en: { heroTitle: 'Meet LEXIS, your English speaking partner', cta: 'Try LEXIS free', pricingTeaser: PRICING_TEASER_EN },
+    th: { heroTitle: 'รู้จัก LEXIS คู่ฝึกพูดภาษาอังกฤษของคุณ', cta: 'ลองคุยกับ LEXIS ฟรี', pricingTeaser: PRICING_TEASER_TH }
   },
   th: {
-    en: { heroTitle: 'Meet LEXIS, your Thai speaking partner', cta: 'Start talking free', pricingTeaser: PRICING_TEASER_EN },
-    th: { heroTitle: 'รู้จัก LEXIS คู่ฝึกพูดภาษาไทยของคุณ', cta: 'เริ่มคุยฟรี', pricingTeaser: PRICING_TEASER_TH }
+    en: { heroTitle: 'Meet LEXIS, your Thai speaking partner', cta: 'Try LEXIS free', pricingTeaser: PRICING_TEASER_EN },
+    th: { heroTitle: 'รู้จัก LEXIS คู่ฝึกพูดภาษาไทยของคุณ', cta: 'ลองคุยกับ LEXIS ฟรี', pricingTeaser: PRICING_TEASER_TH }
   }
 };
 
@@ -218,7 +218,13 @@ export default function LandingPage({ navigateTo, lang = 'en' }) {
   const pageRef = useRef(null);
   useRevealOnScroll(pageRef);
 
-  const primaryButton = 'px-8 py-4 bg-lexis-action hover:bg-lexis-action-dark active:translate-y-0 motion-safe:active:scale-[0.97] transition-all duration-200 text-lexis-navy font-display font-semibold text-lg rounded-full inline-flex items-center gap-3 min-h-[44px]';
+  // Footer links were 16px-tall text (design critique, 19 Dec). The 44px
+  // row height is the tap target; the text size is unchanged.
+  const footerLink = 'inline-flex items-center min-h-[44px] hover:text-white transition-colors';
+
+  // px-6 below sm and whitespace-nowrap: the Thai label "ลองคุยกับ LEXIS ฟรี"
+  // (19 Dec) wrapped to two lines on a 320px iPhone SE at px-8.
+  const primaryButton = 'whitespace-nowrap px-6 sm:px-8 py-4 bg-lexis-action hover:bg-lexis-action-dark active:translate-y-0 motion-safe:active:scale-[0.97] transition-all duration-200 text-lexis-navy font-display font-semibold text-lg rounded-full inline-flex items-center gap-3 min-h-[44px]';
 
   return (
     <div ref={pageRef} className="min-h-[100dvh] bg-lexis-canvas text-lexis-ink font-sans">
@@ -228,14 +234,23 @@ export default function LandingPage({ navigateTo, lang = 'en' }) {
         <SiteHeader lang={lang} navigateTo={navigateTo} altPath={lang === 'en' ? '/th' : '/'} />
 
         <section className="w-full max-w-6xl mx-auto px-6 pt-1 pb-20 md:pt-10 md:pb-28 flex flex-col items-center text-center">
-          <HeroVideo lang={lang} shape="circle" className="w-44 sm:w-60 md:w-72" />
+          {/* w-36 on phones (was w-44 until 19 Dec): the ring alone took ~40% of
+              an iPhone 13's first screen. */}
+          <HeroVideo lang={lang} shape="circle" className="w-36 sm:w-60 md:w-72" />
           <h1 className="mt-3 md:mt-6 font-display font-semibold text-3xl sm:text-4xl md:text-6xl tracking-tight leading-[1.05] text-balance max-w-3xl">
             {t.heroTitle}
           </h1>
           <p className="mt-3 md:mt-5 text-base md:text-xl text-white/80 leading-relaxed max-w-xl">{c.heroSub}</p>
 
-          {/* Which language to practise: sets the persona for the next session. */}
-          <div className="mt-5 md:mt-8 inline-flex items-center bg-white/10 rounded-full p-1 text-sm">
+          <button onClick={goPractice} className={`mt-5 md:mt-8 ${primaryButton}`}>
+            <Mic className="w-5 h-5" aria-hidden="true" />
+            <span>{t.cta}</span>
+          </button>
+          {/* Which language to practise: sets the persona for the next session.
+              Sits UNDER the button since 19 Dec (design critique): above it,
+              on an iPhone 13 the button's bottom edge fell below the first
+              screen, behind a choice most visitors leave on its default. */}
+          <div className="mt-4 md:mt-5 inline-flex items-center bg-white/10 rounded-full p-1 text-sm">
             <button
               onClick={() => selectDirection('en')}
               aria-pressed={direction === 'en'}
@@ -252,10 +267,6 @@ export default function LandingPage({ navigateTo, lang = 'en' }) {
             </button>
           </div>
 
-          <button onClick={goPractice} className={`mt-4 md:mt-6 ${primaryButton}`}>
-            <Mic className="w-5 h-5" aria-hidden="true" />
-            <span>{t.cta}</span>
-          </button>
           <p className="mt-4 text-sm text-white/70">{t.pricingTeaser}</p>
 
           {/* The Community, from the first screen (owner, 19 Dec: "must
@@ -413,10 +424,10 @@ export default function LandingPage({ navigateTo, lang = 'en' }) {
           were otherwise orphaned for crawlers (25 Sep). Terms/Privacy/
           Refund are English-only for now, so they point at one URL. */}
       <footer className="bg-lexis-navy w-full border-t border-white/10">
-        <nav aria-label={c.practiceLabel} className="max-w-6xl mx-auto px-6 pt-10 flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-2 text-xs text-white/70">
+        <nav aria-label={c.practiceLabel} className="max-w-6xl mx-auto px-6 pt-10 flex flex-wrap items-center justify-center sm:justify-start gap-x-4 text-xs text-white/70">
           <span className="font-medium text-white">{c.practiceLabel}</span>
           {c.practiceTopics.map(([to, label]) => (
-            <AppLink key={to} to={to} navigateTo={navigateTo} className="hover:text-white transition-colors">{label}</AppLink>
+            <AppLink key={to} to={to} navigateTo={navigateTo} className={footerLink}>{label}</AppLink>
           ))}
         </nav>
         <div className="max-w-6xl mx-auto px-6 pt-5 pb-10 flex flex-col sm:flex-row items-center justify-between gap-5 text-xs text-white/70">
@@ -424,11 +435,11 @@ export default function LandingPage({ navigateTo, lang = 'en' }) {
             <ShieldCheck className="w-4 h-4 text-teal-300" aria-hidden="true" />
             <span>{c.footerTrust}</span>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <AppLink to={communityPath} navigateTo={navigateTo} className="hover:text-white transition-colors">{c.community}</AppLink>
-            <AppLink to="/privacy" navigateTo={navigateTo} className="hover:text-white transition-colors">{c.privacy}</AppLink>
-            <AppLink to="/terms" navigateTo={navigateTo} className="hover:text-white transition-colors">{c.terms}</AppLink>
-            <AppLink to="/refund" navigateTo={navigateTo} className="hover:text-white transition-colors">{c.refunds}</AppLink>
+          <div className="flex flex-wrap items-center justify-center gap-x-4">
+            <AppLink to={communityPath} navigateTo={navigateTo} className={footerLink}>{c.community}</AppLink>
+            <AppLink to="/privacy" navigateTo={navigateTo} className={footerLink}>{c.privacy}</AppLink>
+            <AppLink to="/terms" navigateTo={navigateTo} className={footerLink}>{c.terms}</AppLink>
+            <AppLink to="/refund" navigateTo={navigateTo} className={footerLink}>{c.refunds}</AppLink>
             <span>© 2026 LEXIS</span>
           </div>
         </div>
