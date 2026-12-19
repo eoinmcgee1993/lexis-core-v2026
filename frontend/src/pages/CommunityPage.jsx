@@ -62,6 +62,7 @@ const TEXT = {
     contactHeading: 'Get in touch',
     contactBody1: 'Want to sponsor a seat, partner as a school or organization, or just ask a question? Email',
     contactBody2: 'and it\'ll reach us directly, no ticket system, no runaround.',
+    tryFree: 'Try LEXIS free',
     ctaButton: `Add your ฿${SPONSOR_ADDON_THB}, open a door`,
     footerPricing: 'View pricing',
     seoTitle: 'LEXIS Community | Speaking Opens Doors',
@@ -85,6 +86,7 @@ const TEXT = {
     contactHeading: 'ติดต่อเรา',
     contactBody1: 'อยากสนับสนุนที่นั่ง เป็นพันธมิตรในฐานะโรงเรียนหรือองค์กร หรือแค่มีคำถาม อีเมลมาที่',
     contactBody2: 'ข้อความจะถึงเราโดยตรง ไม่มีระบบตั๋ว ไม่มีการวนไปวนมา',
+    tryFree: 'ลองคุยกับ LEXIS ฟรี',
     ctaButton: `เพิ่ม ฿${SPONSOR_ADDON_THB} ของคุณ เปิดประตูให้คนอื่น`,
     footerPricing: 'ดูราคา',
     seoTitle: 'LEXIS Community | การพูดเปิดประตูได้',
@@ -241,6 +243,15 @@ export default function CommunityPage({ navigateTo, lang = 'en' }) {
             <Heart className="w-4 h-4" aria-hidden="true" />
             <span>{t.ctaButton}</span>
           </AppLink>
+          {/* 19 Dec: this page had no way to start practising on a phone
+              (the header's button is hidden below sm). Secondary, so the
+              sponsor button stays this page's main action. */}
+          <div className="mt-4">
+            <AppLink to="/app" navigateTo={navigateTo} className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-teal-300 hover:text-teal-200 underline underline-offset-4">
+              {t.tryFree}
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </AppLink>
+          </div>
         </div>
       </section>
 
