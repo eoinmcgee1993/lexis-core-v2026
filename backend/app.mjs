@@ -281,7 +281,14 @@ const ANALYTICS_METADATA_SCHEMA = {
   session_connected: { direction: 'string', subscriptionStatus: 'string', ...SOURCE_KEYS },
   plan_cancelled: { planTier: 'string', ...SOURCE_KEYS },
   google_signin_started: { ...SOURCE_KEYS },
-  result_card_shared: { method: 'string', direction: 'string', ...SOURCE_KEYS }
+  result_card_shared: { method: 'string', direction: 'string', ...SOURCE_KEYS },
+  // 19 Dec 2026, the install bar. SOURCE_KEYS are on these too: without
+  // them sanitiseMetadata() drops the campaign tags and an install can't be
+  // traced back to the post or ad that brought the visit (Codex, PR #162).
+  // `via` is 'browser' (Chromium's appinstalled) or 'standalone' (the first
+  // launch from the home screen, the only signal Safari gives).
+  install_prompt_shown: { lang: 'string', ...SOURCE_KEYS },
+  app_installed: { lang: 'string', via: 'string', ...SOURCE_KEYS }
 };
 
 function sanitiseMetadata(event, raw) {

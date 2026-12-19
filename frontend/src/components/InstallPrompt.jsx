@@ -20,15 +20,25 @@
 // - Any other phone browser that never fires the event gets the menu
 //   instruction instead of a dead button.
 //
+// Counting installs. Only Chromium fires `appinstalled`; Safari fires
+// nothing when someone follows the Share steps, so counting that event
+// alone would read every iPhone install as a miss (Codex review on PR #162).
+// The cross-browser signal is the first launch in standalone mode, so that
+// is counted too, once per device. The INSTALLED_KEY flag stops Android
+// counting the same install twice (the event, then the first launch: they
+// share storage there). An iPhone home-screen app has its own storage, so
+// it counts its first launch exactly once.
+//
 // Styling follows scripts/design/lexis-visual-system.md: canvas surface,
 // ink text, amber only on the one action. No card, no icon standing in for
 // a word.
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { trackEvent } from '../lib/analytics';
 
 const DISMISS_KEY = 'lexis-install-dismissed-at';
 const VISITS_KEY = 'lexis-visits';
+const INSTALLED_KEY = 'lexis-install-counted';
 const DISMISS_DAYS = 14;
 const DELAY_MS = 20000;
 
@@ -63,21 +73,41 @@ function isPhone() {
   return window.matchMedia?.('(pointer: coarse)').matches && window.innerWidth < 768;
 }
 
+// Not over the sign-in form or the video studio: both are mid-task.
+function isExcluded(path) {
+  return /^\/(auth|studio)/.test(path);
+}
+
+function countInstall(lang, via) {
+  if (store((s) => s.getItem(INSTALLED_KEY), null)) return;
+  store((s) => s.setItem(INSTALLED_KEY, '1'));
+  trackEvent('app_installed', { lang, via });
+}
+
 function isIOS() {
   const ua = window.navigator.userAgent;
   // iPadOS reports itself as a Mac; a touch-capable "Mac" is an iPad.
   return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && window.navigator.maxTouchPoints > 1);
 }
 
-export default function InstallPrompt({ lang = 'en' }) {
+// `path` comes from the router (App.jsx RouteController) and changes on
+// every client-side navigation; window.location read once at mount did not.
+export default function InstallPrompt({ path = '/' }) {
   const [visible, setVisible] = useState(false);
   const [deferred, setDeferred] = useState(null);
-  const t = TEXT[lang] || TEXT.en;
+  const lang = path.startsWith('/th') ? 'th' : 'en';
+  const t = TEXT[lang];
+  // The timer outlives navigation, so it checks the page it lands on, not
+  // the one the visit started on.
+  const pathRef = useRef(path);
+  pathRef.current = path;
 
   useEffect(() => {
-    // Not over the sign-in form or the video studio: both are mid-task.
-    if (/^\/(auth|studio)/.test(window.location.pathname)) return undefined;
-    if (isInstalled() || !isPhone()) return undefined;
+    if (isInstalled()) {
+      countInstall(pathRef.current.startsWith('/th') ? 'th' : 'en', 'standalone');
+      return undefined;
+    }
+    if (!isPhone()) return undefined;
 
     const dismissedAt = Number(store((s) => s.getItem(DISMISS_KEY), 0)) || 0;
     if (Date.now() - dismissedAt < DISMISS_DAYS * 864e5) return undefined;
@@ -86,21 +116,33 @@ export default function InstallPrompt({ lang = 'en' }) {
     store((s) => s.setItem(VISITS_KEY, String(visits)));
 
     const onBeforeInstall = (e) => { e.preventDefault(); setDeferred(e); };
-    const onInstalled = () => { setVisible(false); trackEvent('app_installed', { lang }); };
+    const onInstalled = () => {
+      setVisible(false);
+      countInstall(pathRef.current.startsWith('/th') ? 'th' : 'en', 'browser');
+    };
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     window.addEventListener('appinstalled', onInstalled);
 
-    const show = () => { setVisible(true); trackEvent('install_prompt_shown', { lang }); };
-    const timer = setTimeout(show, visits > 1 ? 1500 : DELAY_MS);
+    // On an excluded page when the timer fires, wait and try again rather
+    // than showing over it or giving up for the whole visit.
+    let timer;
+    const show = () => {
+      if (isExcluded(pathRef.current)) { timer = setTimeout(show, 5000); return; }
+      setVisible(true);
+      trackEvent('install_prompt_shown', { lang: pathRef.current.startsWith('/th') ? 'th' : 'en' });
+    };
+    timer = setTimeout(show, visits > 1 ? 1500 : DELAY_MS);
 
     return () => {
       clearTimeout(timer);
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
       window.removeEventListener('appinstalled', onInstalled);
     };
-  }, [lang]);
+  }, []);
 
-  if (!visible) return null;
+  // Already showing and the visitor moves on to /auth or /studio: hide it
+  // there, bring it back if they leave.
+  if (!visible || isExcluded(path)) return null;
 
   const dismiss = () => {
     store((s) => s.setItem(DISMISS_KEY, String(Date.now())));
