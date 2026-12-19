@@ -179,8 +179,8 @@ export const PRICING_TEASER_TH = `ทดลองฟรี ${TRIAL.minutes} น�
 // the part most likely to earn the click. Site audit M2, 27 Aug 2026.
 // 19 Dec 2026 (SEO check): the landing one was 145, short of the 150-160
 // that fills the snippet. Now leads with the search phrase ("practice
-// speaking English and Thai") and says "virtual", as the hero does. 156.
-export const LANDING_DESCRIPTION_EN = `Practice speaking English and Thai out loud with LEXIS, a virtual conversation partner that gently fixes your grammar as you go. Free ${TRIAL.minutes}-min trial, no card.`;
+// speaking English and Thai"). Owner, 19 Dec: no "virtual" here. 154.
+export const LANDING_DESCRIPTION_EN = `Practice speaking English and Thai out loud with LEXIS, a voice conversation partner that gently fixes your grammar as you go. Free ${TRIAL.minutes}-min trial, no card.`;
 export const PRICING_DESCRIPTION_EN = `Free ${TRIAL.minutes}-minute trial, then a one-off ฿${PRICING.weekly.thb} ${PRICING.weekly.days}-day or ฿${PRICING.monthly.thb} ${PRICING.monthly.days}-day pass for voice practice in English or Thai. Card or PromptPay, ${VAT.registered ? '' : 'no VAT, '}nothing auto-renews.`;
 
 // Thai-language versions of the two page descriptions above, for the /th
