@@ -157,12 +157,12 @@ const CHROME = {
 // via pricingTeaser, never typed here.
 const HERO = {
   en: {
-    en: { heroTitle: 'Meet LEXIS, your English speaking partner', cta: 'Start talking free', pricingTeaser: PRICING_TEASER_EN },
-    th: { heroTitle: 'รู้จัก LEXIS คู่ฝึกพูดภาษาอังกฤษของคุณ', cta: 'เริ่มคุยฟรี', pricingTeaser: PRICING_TEASER_TH }
+    en: { heroTitle: 'Meet LEXIS, your English speaking partner', cta: 'Try LEXIS free', pricingTeaser: PRICING_TEASER_EN },
+    th: { heroTitle: 'รู้จัก LEXIS คู่ฝึกพูดภาษาอังกฤษของคุณ', cta: 'ลองคุยกับ LEXIS ฟรี', pricingTeaser: PRICING_TEASER_TH }
   },
   th: {
-    en: { heroTitle: 'Meet LEXIS, your Thai speaking partner', cta: 'Start talking free', pricingTeaser: PRICING_TEASER_EN },
-    th: { heroTitle: 'รู้จัก LEXIS คู่ฝึกพูดภาษาไทยของคุณ', cta: 'เริ่มคุยฟรี', pricingTeaser: PRICING_TEASER_TH }
+    en: { heroTitle: 'Meet LEXIS, your Thai speaking partner', cta: 'Try LEXIS free', pricingTeaser: PRICING_TEASER_EN },
+    th: { heroTitle: 'รู้จัก LEXIS คู่ฝึกพูดภาษาไทยของคุณ', cta: 'ลองคุยกับ LEXIS ฟรี', pricingTeaser: PRICING_TEASER_TH }
   }
 };
 
@@ -222,7 +222,9 @@ export default function LandingPage({ navigateTo, lang = 'en' }) {
   // row height is the tap target; the text size is unchanged.
   const footerLink = 'inline-flex items-center min-h-[44px] hover:text-white transition-colors';
 
-  const primaryButton = 'px-8 py-4 bg-lexis-action hover:bg-lexis-action-dark active:translate-y-0 motion-safe:active:scale-[0.97] transition-all duration-200 text-lexis-navy font-display font-semibold text-lg rounded-full inline-flex items-center gap-3 min-h-[44px]';
+  // px-6 below sm and whitespace-nowrap: the Thai label "ลองคุยกับ LEXIS ฟรี"
+  // (19 Dec) wrapped to two lines on a 320px iPhone SE at px-8.
+  const primaryButton = 'whitespace-nowrap px-6 sm:px-8 py-4 bg-lexis-action hover:bg-lexis-action-dark active:translate-y-0 motion-safe:active:scale-[0.97] transition-all duration-200 text-lexis-navy font-display font-semibold text-lg rounded-full inline-flex items-center gap-3 min-h-[44px]';
 
   return (
     <div ref={pageRef} className="min-h-[100dvh] bg-lexis-canvas text-lexis-ink font-sans">
