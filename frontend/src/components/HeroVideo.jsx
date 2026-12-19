@@ -68,10 +68,19 @@ function prefersNoAutoplay() {
   return Boolean(reduced || saveData);
 }
 
-export default function HeroVideo({ lang = 'en', className = '' }) {
+// shape="circle" (19 Dec 2026 homepage redesign, owner: "the video in the
+// circle"): LEXIS in a teal ring, like the contact photo she is. A circle
+// clips the bottom corners, which is exactly where native captions draw,
+// so in that shape the track is set to 'hidden' (still fires cuechange)
+// and the current cue is shown as text under the ring instead. Muted
+// autoplay is the default, so captions are the only way most visitors
+// hear what she says: losing them to the curve was not an option.
+export default function HeroVideo({ lang = 'en', className = '', shape = 'card' }) {
+  const circle = shape === 'circle';
   const videoRef = useRef(null);
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(false);
+  const [caption, setCaption] = useState('');
   // Autoplay allowed until the visitor's settings or the browser say no,
   // or the visitor pauses it themselves (then we stop resuming it).
   const autoplayRef = useRef(true);
@@ -84,7 +93,18 @@ export default function HeroVideo({ lang = 'en', className = '' }) {
     const v = videoRef.current;
     if (!v) return;
     for (const track of Array.from(v.textTracks || [])) {
-      track.mode = track.language === lang ? 'showing' : 'hidden';
+      const mine = track.language === lang;
+      if (!circle) {
+        track.mode = mine ? 'showing' : 'hidden';
+        continue;
+      }
+      track.mode = mine ? 'hidden' : 'disabled';
+      track.oncuechange = mine
+        ? () => {
+            const cue = track.activeCues && track.activeCues[0];
+            setCaption(cue ? cue.text.replace(/<[^>]+>/g, '') : '');
+          }
+        : null;
     }
   };
 
@@ -164,51 +184,76 @@ export default function HeroVideo({ lang = 'en', className = '' }) {
     v.play().catch(() => {});
   };
 
+  const video = (
+    <video
+      ref={videoRef}
+      className={circle
+        ? 'block w-full h-full object-cover object-[50%_20%]'
+        : 'block w-full h-auto aspect-[720/966] object-cover'}
+      poster={POSTER}
+      preload={prefersNoAutoplay() ? 'none' : 'metadata'}
+      muted
+      loop
+      playsInline
+      aria-label={t.video}
+    >
+      <source src={SRC_WEBM} type="video/webm" />
+      <source src={SRC_MP4} type="video/mp4" />
+      <track kind="captions" src="/marketing/lexis-intro-hero.en.vtt" srcLang="en" label="English" default={lang !== 'th'} />
+      <track kind="captions" src="/marketing/lexis-intro-hero.th.vtt" srcLang="th" label="ไทย" default={lang === 'th'} />
+    </video>
+  );
+
+  const watchButton = !playing && (
+    <button
+      type="button"
+      onClick={watch}
+      className="absolute inset-0 flex items-center justify-center bg-lexis-navy/20 hover:bg-lexis-navy/30 transition-colors"
+      aria-label={t.watch}
+    >
+      <span className="flex items-center gap-2 px-5 py-3 rounded-full bg-white/95 text-lexis-ink font-semibold text-sm shadow-lg motion-safe:active:scale-[0.97] transition-transform">
+        <Play className="w-4 h-4 text-teal-700" fill="currentColor" aria-hidden="true" />
+        {t.watch}
+      </span>
+    </button>
+  );
+
+  const soundButton = playing && (
+    <button
+      type="button"
+      onClick={toggleSound}
+      className={`${circle ? '' : 'absolute top-3 right-3 '}flex items-center gap-2 pl-3 pr-3.5 py-2 min-h-[44px] rounded-full bg-lexis-navy/70 backdrop-blur text-white text-xs font-semibold hover:bg-lexis-navy/85 transition-colors motion-safe:active:scale-[0.97]`}
+      aria-label={muted ? t.sound : t.mute}
+    >
+      {muted
+        ? <VolumeX className="w-4 h-4" aria-hidden="true" />
+        : <Volume2 className="w-4 h-4" aria-hidden="true" />}
+      {muted ? t.sound : t.mute}
+    </button>
+  );
+
+  if (circle) {
+    return (
+      <div className={`flex flex-col items-center gap-2 md:gap-4 ${className}`}>
+        <div className="relative w-full aspect-square rounded-full overflow-hidden bg-lexis-navy ring-[6px] ring-teal-400 shadow-[0_20px_60px_rgba(0,0,0,0.35)]">
+          {video}
+          {watchButton}
+        </div>
+        {/* The caption line sits in a fixed-height slot so the page below
+            doesn't jump as lines come and go. aria-hidden: it repeats the
+            audio for people reading it; screen readers get the video's
+            own label and soundtrack. */}
+        <p aria-hidden="true" className="min-h-[2.5rem] md:min-h-[3.25rem] max-w-xs text-center text-sm leading-snug text-white/85 whitespace-pre-line">{caption}</p>
+        {soundButton}
+      </div>
+    );
+  }
+
   return (
     <div className={`relative rounded-3xl overflow-hidden bg-lexis-navy lexis-lift ${className}`}>
-      <video
-        ref={videoRef}
-        className="block w-full h-auto aspect-[720/966] object-cover"
-        poster={POSTER}
-        preload={prefersNoAutoplay() ? 'none' : 'metadata'}
-        muted
-        loop
-        playsInline
-        aria-label={t.video}
-      >
-        <source src={SRC_WEBM} type="video/webm" />
-        <source src={SRC_MP4} type="video/mp4" />
-        <track kind="captions" src="/marketing/lexis-intro-hero.en.vtt" srcLang="en" label="English" default={lang !== 'th'} />
-        <track kind="captions" src="/marketing/lexis-intro-hero.th.vtt" srcLang="th" label="ไทย" default={lang === 'th'} />
-      </video>
-
-      {!playing && (
-        <button
-          type="button"
-          onClick={watch}
-          className="absolute inset-0 flex items-center justify-center bg-lexis-navy/20 hover:bg-lexis-navy/30 transition-colors"
-          aria-label={t.watch}
-        >
-          <span className="flex items-center gap-2 px-5 py-3 rounded-full bg-white/95 text-lexis-ink font-semibold text-sm shadow-lg motion-safe:active:scale-[0.97] transition-transform">
-            <Play className="w-4 h-4 text-teal-700" fill="currentColor" aria-hidden="true" />
-            {t.watch}
-          </span>
-        </button>
-      )}
-
-      {playing && (
-        <button
-          type="button"
-          onClick={toggleSound}
-          className="absolute top-3 right-3 flex items-center gap-2 pl-3 pr-3.5 py-2 min-h-[44px] rounded-full bg-lexis-navy/70 backdrop-blur text-white text-xs font-semibold hover:bg-lexis-navy/85 transition-colors motion-safe:active:scale-[0.97]"
-          aria-label={muted ? t.sound : t.mute}
-        >
-          {muted
-            ? <VolumeX className="w-4 h-4" aria-hidden="true" />
-            : <Volume2 className="w-4 h-4" aria-hidden="true" />}
-          {muted ? t.sound : t.mute}
-        </button>
-      )}
+      {video}
+      {watchButton}
+      {soundButton}
     </div>
   );
 }
