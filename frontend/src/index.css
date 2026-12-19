@@ -43,6 +43,9 @@
    behaviour the font above depends on is written down instead of assumed. */
 html {
   font-optical-sizing: auto;
+  /* See the color-scheme meta in index.html: stops Android forced dark
+     mode from recolouring a design that has no dark variant. */
+  color-scheme: only light;
 }
 
 /* Self-hosted Thai companion to the two faces above — same self-hosting

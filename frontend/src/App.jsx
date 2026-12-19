@@ -1,6 +1,7 @@
 // frontend/src/App.jsx — client-side router
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import InstallPrompt from './components/InstallPrompt';
 import LandingPage from './pages/LandingPage';
 import PricingPage from './pages/PricingPage';
 import TermsPage from './pages/TermsPage';
@@ -52,7 +53,6 @@ function normalizePath(path) {
 
 function RouteController() {
   const [currentPath, setCurrentPath] = useState(normalizePath(window.location.pathname));
-  const { user, loading } = useAuth();
 
   const navigateTo = (path) => {
     window.history.pushState({}, '', path);
@@ -64,6 +64,23 @@ function RouteController() {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  // The install bar lives here, not beside <RouteController /> in App,
+  // because App never re-renders on navigation: navigateTo is pushState +
+  // this component's state. Rendered from App it read the path once at
+  // load, so a visitor who moved on to /auth still got the bar over the
+  // sign-in form, and one who switched to /th kept the English copy
+  // (Codex review on PR #162).
+  return (
+    <>
+      <RouteView currentPath={currentPath} navigateTo={navigateTo} />
+      <InstallPrompt path={currentPath} />
+    </>
+  );
+}
+
+function RouteView({ currentPath, navigateTo }) {
+  const { user, loading } = useAuth();
 
   // Per-route <title>/<meta>/canonical/JSON-LD is now each page's own
   // job (see frontend/src/lib/useSeo.js) — this used to be one lookup
