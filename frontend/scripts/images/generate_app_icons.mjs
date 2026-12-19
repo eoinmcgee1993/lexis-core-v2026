@@ -2,6 +2,8 @@
 //
 // Writes public/favicon.svg and rasterises the PWA / apple-touch icon set,
 // all from src/brand/lexisMark.js — the one place the mark's geometry lives.
+// Since 19 Dec 2026 it also cuts public/avatar/lexis-face.jpg (FACE in
+// lexisMark.js), her face for the install bar.
 //
 // Why this script exists. When the mark was redrawn on 4 Sep 2026 the four
 // PNGs were stale by construction: nothing in the repo regenerated them, and
@@ -19,7 +21,7 @@
 // Which variant goes where:
 //   favicon.svg, icon-192/512   rounded tile: shown as-is by browsers and
 //                               launchers that do not mask
-//   icon-512-maskable           full-bleed square, glyph shrunk to 0.8 —
+//   icon-512-maskable           full-bleed square, letters shrunk to 0.8 —
 //                               Android crops a maskable icon to its own
 //                               shape inside an ~80% safe zone; a rounded
 //                               tile there gets its corners rounded twice
@@ -30,13 +32,14 @@
 //
 // Run with: node scripts/images/generate_app_icons.mjs
 import { chromium } from 'playwright-core';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { markSvg } from '../../src/brand/lexisMark.js';
+import { FACE, markSvg } from '../../src/brand/lexisMark.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '..', '..', 'public');
+const frontendDir = join(here, '..', '..');
 
 const favicon = markSvg({ variant: 'tile', label: 'LEXIS' });
 writeFileSync(
@@ -52,8 +55,28 @@ const targets = [
   { file: 'icon-512-maskable.png', size: 512, source: markSvg({ variant: 'square', scale: 0.8 }) }
 ];
 
+// Her face for the install bar (19 Dec 2026: the mark is the letters, her
+// face goes where she talks; see lexisMark.js). Cut here in the browser so
+// the repo needs no image library: draw the crop onto a canvas, read JPEG.
+const sourceUri = `data:image/jpeg;base64,${readFileSync(join(frontendDir, FACE.source)).toString('base64')}`;
+
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
 try {
+  const cropper = await browser.newPage();
+  const face = await cropper.evaluate(async ({ src, crop, px }) => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = c.height = px;
+    const w = img.naturalWidth;
+    c.getContext('2d').drawImage(img, crop.x * w, crop.y * w, crop.size * w, crop.size * w, 0, 0, px, px);
+    return c.toDataURL('image/jpeg', 0.85);
+  }, { src: sourceUri, crop: FACE.crop, px: FACE.px });
+  writeFileSync(join(publicDir, FACE.file), Buffer.from(face.split(',')[1], 'base64'));
+  console.log(`wrote ${FACE.file}`);
+  await cropper.close();
+
   for (const { file, size, source } of targets) {
     const page = await browser.newPage({
       viewport: { width: size, height: size },

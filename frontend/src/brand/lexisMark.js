@@ -1,6 +1,7 @@
 // frontend/src/brand/lexisMark.js
 //
-// THE LEXIS mark, as data. Rebrand of 23 Sep 2026: direction B, "L,
+// THE LEXIS mark, as data. Current mark: "L + ล" (19 Dec 2026, section at
+// the bottom of this comment). Before it, from 23 Sep 2026: direction B, "L,
 // speaking" — a geometric L with two sound waves leaving it. The owner
 // chose it from four rendered directions (tile icon, home-screen and
 // favicon sizes, light and dark lockups); the case for it was that it is
@@ -56,66 +57,95 @@
 //     not .62: on amber a .62 white read as a smudge at small sizes.
 //
 // Ink spans x 19-80.5, y 18-82, centre (49.75, 50).
+//
+// 19 DEC 2026: L + ล, AND HER FACE BESIDE IT
+//
+// The owner said the amber tile "doesn't really match the whole vibe and
+// theme" of the cream / ink / teal site. Four directions were rendered
+// (Quiet L, Her face, Serif L, L + ล), each in the site header, on a phone
+// home screen at 60px and as a 16px browser tab. The owner leaned to her
+// face, asked about a Thai and English icon, then saw both side by side
+// with a "mixed" icon (letters with her face as a badge) and chose BOTH,
+// kept apart:
+//
+//   - The MARK is an English L beside a Thai ล (lo ling, the Thai L) on
+//     an ink tile: cream L, bright teal ล. It says what LEXIS sells,
+//     English and Thai, in two letters; nothing else on a Thai home
+//     screen looks like it; and it stays legible at 16px. Ink, not
+//     amber: amber stays the site's one "do something" colour.
+//   - HER FACE goes wherever she is the one talking (the hero already,
+//     and the install bar), never as the icon. At 16px a face is a smudge,
+//     and a realistic face among a phone's contacts reads as a real
+//     person, which LEXIS must never imply (CLAUDE.md).
+//   - The mixed badge was rejected on sight: at 60px the face is a dot,
+//     at 16px it vanishes and crowds the letters.
+//
+// The letters are outlines, not <text>: favicon.svg is a standalone file
+// that can't load the site's fonts. They were cut from Fraunces 600
+// (opsz 48) and IBM Plex Sans Thai 600 by
+// scripts/images/extract_mark_glyphs.py; re-run that and paste if the
+// letters move. Ink spans x 13.4-84.5, y 28-73.
+//
+// The L-and-waves mark above is retired, not lost: its numbers are in this
+// file's git history (e.g. commit af84933).
 
 export const MARK_COLORS = {
-  tileFrom: '#FFB23A',
-  tileTo: '#FF6A1A',
-  tile: '#FF9E00',   // flat fallback where a gradient is not possible
-  letter: '#0B1422', // lexis ink navy
-  waves: '#FFFFFF',
-  glyphOnDark: { letter: '#FF9E00', waves: '#FFFFFF' },
-  glyphOnLight: { letter: '#0B1422', waves: '#FF7A1A' }
+  tile: '#1E293B',   // lexis-ink
+  latin: '#FAFAF7',  // lexis-canvas
+  thai: '#2DD4BF',   // teal-400: teal-600 (#0D9488) is too dark on ink
+  // No tile: the letters alone. On dark keeps the tile's pair; on light
+  // the L goes ink and the ล the site's own teal-600.
+  glyphOnDark: { latin: '#FAFAF7', thai: '#2DD4BF' },
+  glyphOnLight: { latin: '#1E293B', thai: '#0D9488' }
 };
 
 export const MARK_GEOMETRY = {
   viewBox: '0 0 100 100',
   tileRadius: 24,
-  letter: { d: 'M21 20h17v42h24v18H21z', round: 4 },
-  waves: [
-    { d: 'M61 36a15 15 0 0 1 0 22', strokeWidth: 9.5, opacity: 1 },
-    { d: 'M71 25a30 30 0 0 1 0 44', strokeWidth: 9.5, opacity: 0.85 }
-  ]
+  latin: 'M31.3 29.8 29.3 30.2Q28.5 30.4 28.1 30.8Q27.8 31.2 27.8 31.9V67.2Q27.8 68.3 28.4 68.8Q29.1 69.3 30.4 69.3H35.8Q37.6 69.3 38.9 68.8Q40.2 68.2 41.3 66.9Q42.4 65.6 43.5 63.2L45.7 58.4Q46 57.8 46.5 57.5Q46.9 57.3 47.5 57.5Q48.2 57.6 48.5 58.1Q48.7 58.5 48.5 59.3L45.6 71.1Q45.3 72.2 44.9 72.7Q44.4 73.1 43.6 73.1Q43 73.1 42.4 72.9Q41.8 72.6 41 72.3Q40.3 72 39.1 72H15Q14.2 72 13.8 71.7Q13.4 71.3 13.4 70.8Q13.4 69.7 14.5 69.4L16.5 69Q17.3 68.8 17.7 68.4Q18 68 18 67.3V31.9Q18 31.2 17.7 30.8Q17.3 30.4 16.5 30.2L14.5 29.8Q13.4 29.5 13.4 28.4Q13.4 27.9 13.8 27.5Q14.2 27.2 15 27.2H30.8Q31.6 27.2 32 27.5Q32.4 27.9 32.4 28.4Q32.4 29.5 31.3 29.8Z',
+  thai: 'M66.8 72.6Q61.9 72.6 59 70.2Q56.1 67.9 56.1 62.9Q56.1 58.2 58.9 55.7Q61.7 53.2 66.8 53.2H76.8V51Q76.8 47.8 75.1 46.1Q73.4 44.3 69.6 44.3Q66 44.3 63.9 45.9Q61.7 47.4 60.3 49.4L55.5 45.2Q56.5 43.6 57.9 42.3Q59.2 41 61 40.1Q62.7 39.2 65 38.7Q67.2 38.2 70.1 38.2Q77.2 38.2 80.9 41.4Q84.5 44.6 84.5 50.7V72H76.8V58.1H69.3Q64 58.1 64 62.4V63.5Q64 65.6 65.2 66.8Q66.4 68 68.5 68Q69.5 68 70.2 67.9L70.7 72.2Q70.2 72.4 69 72.5Q67.7 72.6 66.8 72.6Z'
 };
 
-// Inner SVG markup for the glyph (letter + waves), no outer <svg>.
-// `solid` drops the outer wave's reduced opacity, for one-colour
-// reproduction (embroidery, a rubber stamp) where a tint is not available.
-export function markGlyphMarkup({ letter = MARK_COLORS.letter, waves = MARK_COLORS.waves, solid = false } = {}) {
+// Inner SVG markup for the two letters, no outer <svg>. Both are solid
+// fills, so one-colour reproduction is just passing the same colour twice.
+export function markGlyphMarkup({ latin = MARK_COLORS.latin, thai = MARK_COLORS.thai } = {}) {
   const g = MARK_GEOMETRY;
-  const L = `<path d="${g.letter.d}" fill="${letter}" stroke="${letter}" stroke-width="${g.letter.round}" stroke-linejoin="round"/>`;
-  const W = g.waves.map((w) =>
-    `<path d="${w.d}" fill="none" stroke="${waves}" stroke-width="${w.strokeWidth}" stroke-linecap="round"${w.opacity < 1 && !solid ? ` opacity="${w.opacity}"` : ''}/>`
-  ).join('');
-  return L + W;
-}
-
-export function tileGradientDef(id) {
-  return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${MARK_COLORS.tileFrom}"/><stop offset="1" stop-color="${MARK_COLORS.tileTo}"/></linearGradient>`;
+  return `<path d="${g.latin}" fill="${latin}"/><path d="${g.thai}" fill="${thai}"/>`;
 }
 
 // A complete, standalone SVG document string. Used by the Node generators
 // (favicon, PWA icons, brand kit) and by the social templates.
 //
-//   variant 'tile'      rounded amber tile, navy L, white waves (default)
-//   variant 'square'    same, full-bleed square — for OS-masked icons
+//   variant 'tile'      rounded ink tile, cream L, teal ล (default)
+//   variant 'square'    same, full-bleed square: for OS-masked icons
 //                       (maskable PWA, apple-touch), where the platform
 //                       applies its own corner shape; `scale` shrinks the
-//                       glyph into the platform's safe zone
-//   variant 'glyph'     no tile: the letter and waves alone. Defaults to
-//                       the on-dark colours (amber L, white waves)
-export function markSvg({ variant = 'tile', size, scale = 1, letter, waves, solid, tile, label } = {}) {
+//                       letters into the platform's safe zone
+//   variant 'glyph'     no tile: the letters alone. Defaults to the
+//                       on-dark colours; callers pass glyphOnLight
+//   tile                override the tile colour
+export function markSvg({ variant = 'tile', size, scale = 1, latin, thai, tile, label } = {}) {
   const dims = size ? ` width="${size}" height="${size}"` : '';
   const a11y = label ? ` role="img" aria-label="${label}"` : '';
-  const fill = tile || 'url(#lexis-tile)';
-  const defs = tile ? '' : `<defs>${tileGradientDef('lexis-tile')}</defs>`;
+  const fill = tile || MARK_COLORS.tile;
   let bg = '';
-  if (variant === 'tile') bg = `${defs}<rect width="100" height="100" rx="${MARK_GEOMETRY.tileRadius}" fill="${fill}"/>`;
-  if (variant === 'square') bg = `${defs}<rect width="100" height="100" fill="${fill}"/>`;
-  // With no tile behind it the navy L would vanish on a dark surface, so
-  // the bare glyph defaults to the on-dark colours; callers pass the
-  // on-light pair explicitly.
-  const glyphDefaults = variant === 'glyph' ? MARK_COLORS.glyphOnDark : {};
-  const glyph = markGlyphMarkup({ letter: letter ?? glyphDefaults.letter, waves: waves ?? glyphDefaults.waves, solid });
+  if (variant === 'tile') bg = `<rect width="100" height="100" rx="${MARK_GEOMETRY.tileRadius}" fill="${fill}"/>`;
+  if (variant === 'square') bg = `<rect width="100" height="100" fill="${fill}"/>`;
+  const defaults = variant === 'glyph' ? MARK_COLORS.glyphOnDark : MARK_COLORS;
+  const glyph = markGlyphMarkup({ latin: latin ?? defaults.latin, thai: thai ?? defaults.thai });
   const body = scale === 1 ? glyph : `<g transform="translate(50 50) scale(${scale}) translate(-50 -50)">${glyph}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MARK_GEOMETRY.viewBox}"${dims}${a11y}>${bg}${body}</svg>`;
 }
+
+// HER FACE, where she is the one talking (see 19 Dec above). Not the
+// mark. generate_app_icons.mjs cuts this crop of the 1024px portrait once
+// into public/avatar/lexis-face.jpg, which the install bar shows. The
+// source photo has a circular cut-out with white outside it, so a looser
+// crop shows white corners.
+export const FACE = {
+  source: 'public/avatar/lexis-tutor-photo-open.jpg',
+  crop: { x: 0.19, y: 0.11, size: 0.62 },
+  file: 'avatar/lexis-face.jpg',
+  px: 192,
+  ring: '#0D9488'
+};

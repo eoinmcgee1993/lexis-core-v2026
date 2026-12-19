@@ -82,31 +82,25 @@ function wrap(ctx, text, maxWidth, lang, maxLines) {
   return lines;
 }
 
+// The L + ล mark (19 Dec 2026), from the same data as the site's icon.
+// The card is near-black (#050B14) and the tile is ink (#1E293B), close
+// enough that the tile's edge would vanish, so it gets a faint light
+// outline here; the letters carry the mark either way.
 function drawMark(ctx, x, y, size) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size / 100, size / 100);
-  const g = ctx.createLinearGradient(0, 0, 100, 100);
-  g.addColorStop(0, MARK_COLORS.tileFrom);
-  g.addColorStop(1, MARK_COLORS.tileTo);
-  ctx.fillStyle = g;
   ctx.beginPath();
   ctx.roundRect(0, 0, 100, 100, MARK_GEOMETRY.tileRadius);
+  ctx.fillStyle = MARK_COLORS.tile;
   ctx.fill();
-  const letter = new Path2D(MARK_GEOMETRY.letter.d);
-  ctx.fillStyle = MARK_COLORS.letter;
-  ctx.strokeStyle = MARK_COLORS.letter;
-  ctx.lineWidth = MARK_GEOMETRY.letter.round;
-  ctx.lineJoin = 'round';
-  ctx.fill(letter);
-  ctx.stroke(letter);
-  ctx.strokeStyle = MARK_COLORS.waves;
-  ctx.lineCap = 'round';
-  for (const w of MARK_GEOMETRY.waves) {
-    ctx.globalAlpha = w.opacity;
-    ctx.lineWidth = w.strokeWidth;
-    ctx.stroke(new Path2D(w.d));
-  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = MARK_COLORS.latin;
+  ctx.fill(new Path2D(MARK_GEOMETRY.latin));
+  ctx.fillStyle = MARK_COLORS.thai;
+  ctx.fill(new Path2D(MARK_GEOMETRY.thai));
   ctx.restore();
 }
 

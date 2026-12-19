@@ -52,8 +52,8 @@ const svgs = {
   'logo/lexis-mark-square.svg': markSvg({ variant: 'square', label }),
   'logo/lexis-mark-glyph-light.svg': markSvg({ variant: 'glyph', ...MARK_COLORS.glyphOnLight, label }),
   'logo/lexis-mark-glyph-dark.svg': markSvg({ variant: 'glyph', label }),
-  'logo/lexis-mark-mono-ink.svg': markSvg({ variant: 'glyph', letter: INK, waves: INK, solid: true, label }),
-  'logo/lexis-mark-mono-white.svg': markSvg({ variant: 'glyph', letter: '#FFFFFF', waves: '#FFFFFF', solid: true, label })
+  'logo/lexis-mark-mono-ink.svg': markSvg({ variant: 'glyph', latin: INK, thai: INK, label }),
+  'logo/lexis-mark-mono-white.svg': markSvg({ variant: 'glyph', latin: '#FFFFFF', thai: '#FFFFFF', label })
 };
 
 const retired = /^lexis-mark-(badge|teal|black|white)/;
