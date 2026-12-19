@@ -11,6 +11,7 @@ import React, { useState } from 'react';
 import { CheckCircle2, RotateCcw, Loader2, Share2 } from 'lucide-react';
 import { makeResultCard, shareResultCard } from '../../lib/resultCard';
 import { trackEvent } from '../../lib/analytics';
+import QuickFeedback from '../QuickFeedback';
 
 // The chrome around the report (headings, button labels, loading/error
 // copy) is keyed to `direction`, same as buildTutorInstructions on the
@@ -157,6 +158,14 @@ export default function FeedbackStage({ feedback, feedbackLoading, feedbackError
               </div>
             )}
           </div>
+        )}
+
+        {/* Asked after the report has loaded, including when it failed or
+            the session was too short: those are exactly the sessions most
+            likely to have gone wrong. Labels follow this stage's comfortable
+            language (see UI_STRINGS): direction 'en' -> Thai. */}
+        {!feedbackLoading && (
+          <QuickFeedback where="session_end" lang={direction === 'en' ? 'th' : 'en'} className="mt-10" />
         )}
 
         <div className="mt-10 flex flex-col items-center gap-3">

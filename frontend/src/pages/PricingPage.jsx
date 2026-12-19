@@ -8,6 +8,7 @@ import { reportError } from '../lib/errorReporting';
 import { FAIR_USE, LAUNCH_OFFER, LAUNCH_OFFER_PRICE_THB, launchOfferActive, MONTHLY_MINUTES_MULTIPLE, PRICING, PRICING_DESCRIPTION_EN, PRICING_DESCRIPTION_TH, SPONSOR_ADDON_THB, TRIAL, VAT } from '../content/facts';
 import AppLink from '../components/AppLink';
 import SiteHeader from '../components/SiteHeader';
+import QuickFeedback from '../components/QuickFeedback';
 
 // Display-language chrome strings for this page — Stage 4 (real /th and
 // /th/pricing routes, not a client-side toggle). Mirrors the same
@@ -229,9 +230,14 @@ export default function PricingPage({ navigateTo, lang = 'en' }) {
         )}
 
         {cancelled && (
-          <div className="mb-6 px-4 py-3 bg-lexis-action/10 border border-lexis-action/30 rounded-xl text-lexis-action-dark text-sm text-center">
-            {t.cancelled}
-          </div>
+          <>
+            <div className="mb-6 px-4 py-3 bg-lexis-action/10 border border-lexis-action/30 rounded-xl text-lexis-action-dark text-sm text-center">
+              {t.cancelled}
+            </div>
+            {/* Stripe just sent them back unpaid: the one moment we can ask
+                why without guessing (QuickFeedback.jsx). */}
+            <QuickFeedback where="checkout_cancel" lang={lang} className="mb-10 mx-auto max-w-2xl" />
+          </>
         )}
         {error && (
           <div className="mb-6 px-4 py-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-sm flex items-center justify-center space-x-2">
