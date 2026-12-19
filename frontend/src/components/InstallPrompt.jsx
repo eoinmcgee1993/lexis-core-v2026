@@ -31,7 +31,8 @@
 //
 // Styling follows scripts/design/lexis-visual-system.md: canvas surface,
 // ink text, amber only on the one action. No card, no icon standing in for
-// a word.
+// a word. Her face sits beside the title: she is who the visitor will
+// talk to, which is what the bar is selling.
 import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { trackEvent } from '../lib/analytics';
@@ -164,6 +165,16 @@ export default function InstallPrompt({ path = '/' }) {
       className="fixed inset-x-0 bottom-0 z-50 border-t border-lexis-ink/10 bg-lexis-canvas/95 backdrop-blur px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(30,41,59,0.08)]"
     >
       <div className="mx-auto max-w-6xl flex items-start gap-3">
+        {/* Her face, not the logo (owner, 19 Dec 2026: the mark is L + ล,
+            her face goes where she is the one talking). Decorative: the
+            title already names LEXIS. Crop made by generate_app_icons.mjs. */}
+        <img
+          src="/avatar/lexis-face.jpg"
+          alt=""
+          width="44"
+          height="44"
+          className="flex-none w-11 h-11 rounded-full border-[3px] border-teal-600 object-cover"
+        />
         <div className="flex-1 min-w-0">
           <p className="font-display font-semibold text-lexis-ink text-base leading-snug">{t.title}</p>
           <p className="text-sm text-lexis-ink/70 mt-0.5">

@@ -1,7 +1,7 @@
 // frontend/src/components/LexisMark.jsx
 //
-// LEXIS's brand mark: the amber tile with a navy L and two white sound
-// waves ("L, speaking"). Geometry and colours live in src/brand/lexisMark.js,
+// LEXIS's brand mark: an English L beside a Thai ล on an ink tile (19 Dec
+// 2026; before that the amber "L, speaking" tile, history below). Geometry and colours live in src/brand/lexisMark.js,
 // which public/favicon.svg, the PWA icons and every brand-kit generator are
 // built from too — this component only turns that data into JSX.
 //
@@ -24,6 +24,11 @@
 //                   filled navy L, white waves. The owner found the stroked
 //                   version weak and the site bleak; the rejected concepts
 //                   and the reasons are in src/brand/lexisMark.js.
+//   19 Dec 2026     L + ล on an ink tile. The owner found the amber tile off
+//                   the site's cream / ink / teal theme; of four rendered
+//                   directions they chose "both": the letters as the mark,
+//                   LEXIS's face wherever she is the one talking (hero,
+//                   install bar), never as the icon. Reasons in lexisMark.js.
 //
 // WHY THE COMPONENT NOW DRAWS ITS OWN TILE
 //
@@ -34,24 +39,18 @@
 // the tile is drawn here and the call sites just size it. One copy of the
 // badge instead of nine.
 //
-// variant="glyph" drops the tile: amber L and white waves, for dark
-// surfaces.
+// variant="glyph" drops the tile: cream L and teal ล, for dark surfaces.
 //
 // ACCESSIBILITY
 //
 // Decorative by default. Every call site places this immediately beside a
 // <span>LEXIS</span>, so labelling it made pages announce "LEXIS LEXIS".
 // Pass `label` only where the mark is the only thing naming the product.
-import { useId } from 'react';
 import { MARK_COLORS, MARK_GEOMETRY } from '../brand/lexisMark.js';
 
 export default function LexisMark({ className, label, variant = 'tile' }) {
   const decorative = !label;
   const g = MARK_GEOMETRY;
-  // Every instance needs its own gradient id: several marks can be on one
-  // page, and a duplicate id makes the browser resolve all of them to the
-  // first definition, which breaks the moment that one unmounts.
-  const gradientId = `lexis-tile-${useId().replace(/:/g, '')}`;
   const colors = variant === 'glyph' ? MARK_COLORS.glyphOnDark : MARK_COLORS;
   return (
     <svg
@@ -61,35 +60,9 @@ export default function LexisMark({ className, label, variant = 'tile' }) {
         ? { 'aria-hidden': 'true', focusable: 'false' }
         : { role: 'img', 'aria-label': label })}
     >
-      {variant === 'tile' && (
-        <>
-          <defs>
-            <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor={MARK_COLORS.tileFrom} />
-              <stop offset="1" stopColor={MARK_COLORS.tileTo} />
-            </linearGradient>
-          </defs>
-          <rect width="100" height="100" rx={g.tileRadius} fill={`url(#${gradientId})`} />
-        </>
-      )}
-      <path
-        d={g.letter.d}
-        fill={colors.letter}
-        stroke={colors.letter}
-        strokeWidth={g.letter.round}
-        strokeLinejoin="round"
-      />
-      {g.waves.map((w) => (
-        <path
-          key={w.d}
-          d={w.d}
-          fill="none"
-          stroke={colors.waves}
-          strokeWidth={w.strokeWidth}
-          strokeLinecap="round"
-          opacity={w.opacity < 1 ? w.opacity : undefined}
-        />
-      ))}
+      {variant === 'tile' && <rect width="100" height="100" rx={g.tileRadius} fill={MARK_COLORS.tile} />}
+      <path d={g.latin} fill={colors.latin} />
+      <path d={g.thai} fill={colors.thai} />
     </svg>
   );
 }
