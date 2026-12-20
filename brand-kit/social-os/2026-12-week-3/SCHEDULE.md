@@ -28,7 +28,15 @@ Carousel slides and their full captions, hashtags and tagged links are in
 Times are a starting guess for Thai evening scrolling; Metricool's best-time
 suggestions replace them once the accounts have a week of data.
 
-Every TikTok and Reels upload: switch on TikTok's AI-generated content label.
+Before posting on TikTok (Codex review on PR #170):
+
+- **Videos A and B:** switch on the AI-generated content label (LEXIS's face
+  and voice are generated) **and** the content-disclosure setting for
+  promoting your own business ("Your brand"), because both promote LEXIS
+  and its free trial. The AI label is not the commercial disclosure.
+- **Sunday's Chiang Rai reel:** content-disclosure ("Your brand") only. It is
+  credited Unsplash photos with text, not AI-generated, so it must not carry
+  the AI label: TikTok can remove posts labelled wrongly.
 
 ## Video A: "Merry Christmas! What do you say back?" (about 15 seconds)
 
