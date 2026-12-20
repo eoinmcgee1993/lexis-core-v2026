@@ -1,4 +1,4 @@
-// LEXIS phrase carousels: 6 swipe posts x 5 slides at 1080x1350 (Instagram /
+// LEXIS phrase carousels: 10 swipe posts x 5 slides at 1080x1350 (Instagram /
 // Facebook feed, 4:5), plus phrases/CAPTIONS.md. Run from anywhere:
 //   node brand-kit/carousel/build_phrase_carousels.mjs
 //
@@ -210,21 +210,119 @@ const CAROUSELS = [
     ],
     hashtags: ['LearnThai', 'ThailandTravel', 'ThaiPhrases', 'SpeakThai', 'SurvivalThai', 'LEXIS'],
   },
+  // ---- Christmas and New Year 2026 (added 20 Dec 2026, owner: "add in
+  // Christmas posts"). Same accuracy rules as above: every "say this
+  // instead" is a real slip Thai speakers make, and the Thai tones were
+  // worked out syllable by syllable (สุข sùk, สันต์ sǎn, คริสต์ khrít,
+  // มาส mâat, ใหม่ mài with its leading ห, ให้ hâi, เที่ยว thîao, สนุก sà-nùk).
+  {
+    id: 'th-christmas-hotel', lang: 'th',
+    hook: {
+      k: 'ภาษาอังกฤษสำหรับโรงแรม',
+      h: 'ช่วงคริสต์มาส<br>แขกต่างชาติเยอะ<br>พูดแบบนี้',
+      s: '3 ประโยคหน้าเคาน์เตอร์ที่ได้ใช้บ่อยช่วงไฮซีซัน กับวิธีพูดที่สุภาพกว่า',
+    },
+    fixes: [
+      { k: 'ห้องเต็มแล้ว', from: 'The room is full.', to: 'We’re fully booked.',
+        note: 'The room is full แปลว่าในห้องมีคนหรือของเต็มไปหมด ถ้าไม่มีห้องว่างแล้ว ให้พูดว่า We’re fully booked' },
+      { k: 'กรุณารอสักพักนะคะ', from: 'Wait a minute.', to: 'One moment, please.',
+        note: 'Wait a minute ฟังห้วนและบางครั้งแปลว่า เดี๋ยวนะ มีอะไรผิด ถ้าขอให้แขกรอ ให้พูดว่า One moment, please' },
+      { k: 'มีอะไรให้ช่วยไหมคะ', from: 'What do you want?', to: 'How can I help you?',
+        note: 'What do you want? ฟังเหมือนไม่พอใจ ถ้าอยากถามว่าแขกต้องการอะไร ให้พูดว่า How can I help you?' },
+    ],
+    caption: [
+      'ช่วงคริสต์มาสแขกต่างชาติเยอะ หน้าเคาน์เตอร์ต้องพูดแบบนี้',
+      'ห้องเต็มพูดว่า We’re fully booked ขอให้แขกรอพูดว่า One moment, please และถามว่ามีอะไรให้ช่วยพูดว่า How can I help you?',
+      'ปัดดูทั้ง 3 ประโยค เซฟเก็บไว้ แล้วลองพูดออกเสียงก่อนเข้ากะ',
+    ],
+    hashtags: ['ภาษาอังกฤษสำหรับโรงแรม', 'ภาษาอังกฤษในที่ทำงาน', 'คริสต์มาส', 'ฝึกพูดภาษาอังกฤษ', 'เรียนภาษาอังกฤษ', 'LEXIS'],
+  },
+  {
+    id: 'th-christmas-greetings', lang: 'th',
+    hook: {
+      k: 'ภาษาอังกฤษช่วงคริสต์มาส',
+      h: 'มีคนบอก<br><span class="en">Merry Christmas</span><br>ตอบว่าอะไรดี?',
+      s: '3 ประโยคช่วงเทศกาล ที่คนไทยมักพูดแบบแปลตรงตัว',
+    },
+    fixes: [
+      { k: 'เหมือนกันนะ', from: 'Same same!', to: 'Merry Christmas to you too!',
+        note: 'Same same เป็นภาษาอังกฤษแบบไทย ๆ ถ้ามีคนอวยพร ให้ตอบคำอวยพรเดิม แล้วต่อด้วย to you too' },
+      { k: 'ขอให้มีความสุขนะ', from: 'I wish you have a happy.', to: 'I hope you have a great holiday!',
+        note: 'happy เป็นคำคุณศัพท์ ต้องมีคำนามตามหลัง เช่น a happy holiday และหลัง wish ไม่ใช้ you have ให้ใช้ I hope แทน' },
+      { k: 'คริสต์มาสไปไหน', from: 'Christmas you go where?', to: 'Where are you going for Christmas?',
+        note: 'คำถามภาษาอังกฤษขึ้นต้นด้วยคำถาม where แล้วตามด้วย are you going เรื่องที่วางแผนไว้แล้ว' },
+    ],
+    caption: [
+      'มีคนบอก Merry Christmas ตอบว่าอะไรดี?',
+      'อย่าตอบว่า Same same! ให้ตอบว่า Merry Christmas to you too!',
+      'ปัดดูอีก 2 ประโยคช่วงเทศกาล แล้วลองพูดออกเสียงตามดูนะ',
+    ],
+    hashtags: ['คริสต์มาส', 'MerryChristmas', 'ภาษาอังกฤษ', 'ฝึกพูดภาษาอังกฤษ', 'ภาษาอังกฤษในชีวิตประจำวัน', 'LEXIS'],
+  },
+  {
+    id: 'th-new-year', lang: 'th',
+    hook: {
+      k: 'ภาษาอังกฤษช่วงปีใหม่',
+      h: 'อวยพรปีใหม่<br>เป็นภาษาอังกฤษ<br>ให้ถูก',
+      s: '3 ประโยคช่วงปีใหม่ และชาเลนจ์ 7 วัน 7 สถานการณ์ เริ่ม 1 มกราคม',
+    },
+    fixes: [
+      { k: 'สวัสดีปีใหม่เหมือนกัน', from: 'Happy New Year too.', to: 'Happy New Year to you too!',
+        note: 'too ต้องมาพร้อม to you จะได้แปลว่า ขอให้คุณมีความสุขเช่นกัน' },
+      { k: 'ปีนี้ฉันตั้งใจจะฝึกภาษาอังกฤษ', from: 'This year I will to practise English.', to: 'This year I’m going to practise English.',
+        note: 'หลัง will ใช้กริยาได้เลย ไม่ต้องมี to ส่วนเรื่องที่ตั้งใจไว้แล้ว ใช้ I’m going to ฟังเป็นธรรมชาติกว่า' },
+      { k: 'ขอให้ปีหน้าดีกว่านี้', from: 'I hope next year better.', to: 'I hope next year is even better.',
+        note: 'ประโยคภาษาอังกฤษต้องมีกริยา ภาษาไทยละได้ แต่ภาษาอังกฤษต้องใส่ is' },
+    ],
+    caption: [
+      'อวยพรปีใหม่เป็นภาษาอังกฤษให้ถูก',
+      'ตอบว่า Happy New Year to you too! และถ้าตั้งใจจะทำอะไร ให้พูดว่า This year I’m going to...',
+      'เริ่ม 1 มกราคม ชาเลนจ์ 7 วัน 7 สถานการณ์ ฝึกพูดวันละ 1 สถานการณ์ ติดตามได้ทาง LINE',
+    ],
+    hashtags: ['ปีใหม่', 'HappyNewYear', 'ภาษาอังกฤษ', 'ฝึกพูดภาษาอังกฤษ', 'เป้าหมายปีใหม่', 'LEXIS'],
+  },
+  {
+    id: 'en-holiday-wishes', lang: 'en',
+    hook: {
+      k: 'Survival Thai',
+      h: 'Holiday wishes<br>in Thai',
+      s: 'Merry Christmas, Happy New Year, and one warm wish for anyone travelling.',
+    },
+    phrases: [
+      { k: 'Christmas', items: [
+        { th: 'สุขสันต์วันคริสต์มาส', rom: 'sùk-sǎn wan khrít-mâat', en: 'Merry Christmas' },
+      ], note: 'You’ll see it on every mall sign in Bangkok this week.' },
+      { k: 'New Year', items: [
+        { th: 'สวัสดีปีใหม่', rom: 'sà-wàt-dii pii mài', en: 'Happy New Year' },
+        { th: 'ขอให้มีความสุขมาก ๆ', rom: 'khǎw hâi mii khwaam-sùk mâak mâak', en: 'Wishing you lots of happiness' },
+      ], note: 'ๆ means “say the word again”, so มาก ๆ is mâak mâak.' },
+      { k: 'For someone travelling', items: [
+        { th: 'เที่ยวให้สนุกนะ', rom: 'thîao hâi sà-nùk ná', en: 'Have a fun trip!' },
+      ], note: 'Add ครับ (khráp) or ค่ะ (khâ) at the end to make it polite.' },
+    ],
+    caption: [
+      'Holiday wishes in Thai, for Christmas and New Year.',
+      'สุขสันต์วันคริสต์มาส (sùk-sǎn wan khrít-mâat) is Merry Christmas, and สวัสดีปีใหม่ (sà-wàt-dii pii mài) is Happy New Year.',
+      'Save this and say one to someone this week.',
+    ],
+    hashtags: ['LearnThai', 'ThaiPhrases', 'MerryChristmas', 'HappyNewYear', 'SpeakThai', 'LEXIS'],
+  },
 ];
 
-// Slide 5 of every carousel. "ลองใช้ฟรี" / "Try It Free" is the site's own
-// CTA wording, so the post and the page it opens ask in the same words.
+// Slide 5 of every carousel. The button uses the site's own CTA wording
+// ("Try LEXIS free" / "ลองคุยกับ LEXIS ฟรี" since PR #167, 19 Dec 2026), so
+// the post and the page it opens ask in the same words.
 const CTA = {
   th: {
     k: 'ฝึกพูดกับ LEXIS', h: 'อ่านแล้ว<br>ลองพูดออกเสียงดู',
     s: 'LEXIS คือคู่สนทนาเสมือน ฝึกพูดภาษาอังกฤษออกเสียงจริง แล้วรับคำแนะนำอย่างอ่อนโยนระหว่างคุย',
-    button: 'ลองใช้ฟรี', igEnd: 'ลิงก์อยู่ในโปรไฟล์',
+    button: 'ลองคุยกับ LEXIS ฟรี', igEnd: 'ลิงก์อยู่ในโปรไฟล์',
     close: `ฝึกพูดภาษาอังกฤษออกเสียงกับ LEXIS คู่สนทนาเสมือน ${TRIAL_LINE.th}`,
   },
   en: {
     k: 'Practice with LEXIS', h: 'Now say them<br>out loud',
     s: 'LEXIS is a virtual conversation partner. Practice Thai out loud and get gentle corrections as you go.',
-    button: 'Try It Free', igEnd: 'Link in bio.',
+    button: 'Try LEXIS free', igEnd: 'Link in bio.',
     close: `Practice speaking Thai out loud with LEXIS, a virtual conversation partner. ${TRIAL_LINE.en}`,
   },
 };
@@ -374,7 +472,7 @@ function captions() {
     '# Phrase carousels: captions and links',
     '',
     'Generated by `brand-kit/carousel/build_phrase_carousels.mjs`. Edit the copy there and re-run;',
-    'hand edits here are overwritten. Six carousels, five 1080x1350 slides each, posted in the order listed.',
+    `hand edits here are overwritten. ${CAROUSELS.length} carousels, five 1080x1350 slides each, posted in the order listed.`,
     'The Thai-audience set links to `/th`. Instagram captions cannot carry a link, so the Instagram link goes',
     'in the bio or a story link sticker; the Facebook caption carries its own.',
     '',
