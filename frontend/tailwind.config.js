@@ -28,8 +28,20 @@ export default {
         // instead of a font that was never present, plus a genuine display
         // face (Fraunces, self-hosted — see index.css) used deliberately on
         // headlines for the new warm/editorial tone.
-        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
-        display: ['Fraunces', 'Georgia', 'serif'],
+        //
+        // 'IBM Plex Sans Thai' leads both stacks (22 Dec 2026). Its
+        // @font-face (index.css) is limited to the Thai block by
+        // unicode-range, so it never touches a Latin letter; it only
+        // supplies the characters the faces after it lack. The one that
+        // showed was the baht sign: ฿ is U+0E3F, inside the Thai block, and
+        // neither Fraunces nor the system sans stack carries it reliably, so
+        // every price fell through to whatever font each device happened to
+        // have. On Windows a display "฿50" came out as a heavy "Ƀ50" and body
+        // "฿199" read like "B199" (reported as distorted letters off the live
+        // site). Thai words inside English pages get Plex the same way,
+        // instead of the OS Thai font at English sizing.
+        sans: ['IBM Plex Sans Thai', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+        display: ['Fraunces', 'IBM Plex Sans Thai', 'Georgia', 'serif'],
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       animation: {
