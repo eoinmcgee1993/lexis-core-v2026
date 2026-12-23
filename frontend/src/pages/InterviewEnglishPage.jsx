@@ -33,6 +33,66 @@ const PRACTICE_PROMPTS = [
   '"Do you have any questions for me?"'
 ];
 
+// Questions with sample answers (23 Dec 2026). Semrush showed the Thai page
+// ranking 15th for "บท สัมภาษณ์ งาน ภาษา อังกฤษ ถาม ตอบ" (interview English
+// questions and answers) while the page listed questions but answered none,
+// so the people searching for answers got none. Each entry is a real,
+// industry-agnostic interview question, a short sample answer written to be
+// adapted ([brackets] are the parts to fill in), and one tip. Questions and
+// answers stay in English on both versions for the same reason as
+// PRACTICE_PROMPTS: they are what the student says. Nothing here promises
+// a job or a result; it is practice material.
+const QA = [
+  {
+    q: 'Tell me about yourself.',
+    th: 'ช่วยแนะนำตัวเองหน่อย',
+    a: "I'm a [your job] with [number] years of experience in [your field]. In my current job, I [one thing you achieved]. I'm looking for a role where I can [what you want to do next], which is why this position interests me.",
+    tip: { en: 'Answer in three parts: what you do now, one achievement, and why this job. Skip your whole life story.', th: 'ตอบเป็น 3 ส่วน: ตอนนี้ทำงานอะไร ผลงานหนึ่งอย่าง และทำไมสนใจงานนี้ ไม่ต้องเล่าประวัติทั้งหมด' }
+  },
+  {
+    q: 'What are your strengths?',
+    th: 'จุดแข็งของคุณคืออะไร',
+    a: "I'm very organised. In my last job I managed the schedule for a team of ten, and we didn't miss a deadline all year.",
+    tip: { en: 'Name one strength, then give a real example straight away. The example matters more than the adjective.', th: 'บอกจุดแข็งหนึ่งอย่าง แล้วยกตัวอย่างจริงทันที ตัวอย่างสำคัญกว่าคำคุณศัพท์' }
+  },
+  {
+    q: 'What is your greatest weakness?',
+    th: 'จุดอ่อนที่สุดของคุณคืออะไร',
+    a: "I used to find speaking in meetings difficult, so I started volunteering to present our weekly updates. It's much easier for me now.",
+    tip: { en: "Pick a real weakness that isn't central to the job, and say what you're doing about it.", th: 'เลือกจุดอ่อนจริงที่ไม่ใช่หัวใจของงานนี้ แล้วเล่าว่ากำลังปรับปรุงอย่างไร' }
+  },
+  {
+    q: 'Why do you want to work here?',
+    th: 'ทำไมถึงอยากทำงานที่นี่',
+    a: "I like that your company [one specific thing you learned about them]. I'd like to bring my experience in [your skill] to a team that's doing that.",
+    tip: { en: 'Research the company first and mention one specific thing. A general answer sounds memorised.', th: 'หาข้อมูลบริษัทก่อน แล้วพูดถึงสิ่งที่เจาะจงหนึ่งอย่าง คำตอบกว้าง ๆ ฟังเหมือนท่องมา' }
+  },
+  {
+    q: 'Where do you see yourself in five years?',
+    th: 'อีก 5 ปีข้างหน้า คุณเห็นตัวเองเป็นอย่างไร',
+    a: "I'd like to have grown into a role with more responsibility, maybe leading a small team, and to keep getting better at [your skill].",
+    tip: { en: "Show you want to grow with this job. You don't need to name an exact title.", th: 'แสดงให้เห็นว่าอยากเติบโตไปกับงานนี้ ไม่ต้องระบุตำแหน่งที่แน่นอน' }
+  },
+  {
+    q: 'Tell me about a time you solved a difficult problem.',
+    th: 'เล่าถึงครั้งที่คุณแก้ปัญหายาก ๆ ได้',
+    a: 'A customer was unhappy because their order was late. I called them, explained what had happened, and arranged express delivery at no extra cost. They ordered from us again the next month.',
+    tip: { en: 'Tell it in order: the situation, what you did, and the result. Use the past tense: called, explained, arranged.', th: 'เล่าตามลำดับ: สถานการณ์ สิ่งที่คุณทำ และผลลัพธ์ ใช้กริยาช่องที่ 2 เช่น called, explained, arranged' }
+  },
+  {
+    q: 'Why should we hire you?',
+    th: 'ทำไมเราควรจ้างคุณ',
+    a: "You need someone who can [the main thing the job ad asks for], and I've done that for [number] years. I also [one extra strength], so I can start helping the team quickly.",
+    tip: { en: "Connect what the job ad asks for with something you've really done.", th: 'เชื่อมสิ่งที่ประกาศรับสมัครต้องการ เข้ากับสิ่งที่คุณเคยทำจริง' }
+  },
+  {
+    q: 'Do you have any questions for me?',
+    th: 'มีคำถามอะไรอยากถามเราไหม',
+    a: 'Yes. What does a typical day look like in this role? And what would success look like after the first three months?',
+    tip: { en: 'Always have two questions ready. Saying "No" can sound like you\'re not interested.', th: 'เตรียมคำถามไว้สองข้อเสมอ การตอบว่า No อาจฟังเหมือนไม่สนใจงาน' }
+  }
+];
+
 const TEXT = {
   en: {
     home: 'Home',
@@ -42,6 +102,11 @@ const TEXT = {
     whyBody: "Reading interview questions and typing out answers doesn't train the thing an interview actually tests: thinking and speaking at the same time, in a second language, under a little pressure. LEXIS's Work & Career topic is built around that gap. You talk, LEXIS replies out loud in real time and corrects grammar or word choice gently mid-conversation, the same way a patient interviewer's follow-up question would.",
     kind: "The kind of questions you'll practice",
     kindBody: 'Common, real interview prompts, the ones that come up regardless of industry:',
+    qaTitle: 'Common interview questions, with sample answers',
+    qaIntro: 'Eight questions that come up in almost every interview. Change the parts in [brackets] to fit you, then say each answer out loud until it feels natural.',
+    sample: 'Sample answer',
+    tipLabel: 'Tip',
+    qaOutro: 'Reading an answer is not the same as saying it under pressure. LEXIS can ask you these questions, and you answer by speaking.',
     after: 'What you get after each session',
     afterBody: "A plain-language summary of what you did well and what to work on next, grounded in what you actually said, not a generic score. Practice again as many times as you want — there's no limit on repeat sessions, only the practice time your pass carries.",
     cta: 'Try LEXIS free',
@@ -56,6 +121,11 @@ const TEXT = {
     whyBody: 'การอ่านคำถามสัมภาษณ์แล้วพิมพ์คำตอบไม่ได้ฝึกสิ่งที่การสัมภาษณ์จริงต้องใช้ คือคิดและพูดพร้อมกัน เป็นภาษาที่สอง ภายใต้ความกดดันเล็กน้อย หัวข้อ Work & Career ของ LEXIS สร้างมาเพื่อช่องว่างนี้โดยเฉพาะ คุณพูด LEXIS ตอบกลับด้วยเสียงจริงแบบเรียลไทม์ และช่วยแก้ไขไวยากรณ์หรือคำศัพท์อย่างอ่อนโยนระหว่างสนทนา เหมือนคำถามต่อเนื่องจากผู้สัมภาษณ์ใจดี',
     kind: 'คำถามแบบที่จะได้ฝึก',
     kindBody: 'คำถามสัมภาษณ์จริงที่เจอบ่อย ไม่ว่าจะสายงานไหนก็เจอได้:',
+    qaTitle: 'คำถามสัมภาษณ์งานภาษาอังกฤษที่เจอบ่อย พร้อมตัวอย่างคำตอบ',
+    qaIntro: '8 คำถามที่เจอแทบทุกการสัมภาษณ์ เปลี่ยนส่วนที่อยู่ใน [วงเล็บ] ให้ตรงกับตัวคุณ แล้วลองพูดคำตอบออกเสียงจนรู้สึกเป็นธรรมชาติ',
+    sample: 'ตัวอย่างคำตอบ',
+    tipLabel: 'เคล็ดลับ',
+    qaOutro: 'อ่านคำตอบได้ ไม่ได้แปลว่าจะพูดได้ตอนตื่นเต้น LEXIS ถามคำถามเหล่านี้กับคุณได้ แล้วคุณตอบด้วยการพูดจริง',
     after: 'สิ่งที่ได้หลังจบแต่ละเซสชัน',
     afterBody: 'สรุปผลแบบเข้าใจง่ายว่าทำได้ดีตรงไหนและควรฝึกอะไรต่อ อ้างอิงจากสิ่งที่คุณพูดจริง ไม่ใช่คะแนนทั่วไป ฝึกซ้ำได้ไม่จำกัดจำนวนครั้ง จำกัดเพียงเวลาฝึกที่แพ็กเกจของคุณมี',
     cta: 'ลองคุยกับ LEXIS ฟรี',
@@ -78,11 +148,11 @@ export default function InterviewEnglishPage({ navigateTo, lang = 'en' }) {
 
   useSeo({
     title: lang === 'th'
-      ? 'ฝึกพูดภาษาอังกฤษสัมภาษณ์งาน | LEXIS'
-      : 'Practice English for Job Interviews Out Loud | LEXIS',
+      ? 'คำถามสัมภาษณ์งานภาษาอังกฤษ พร้อมตัวอย่างคำตอบ | LEXIS'
+      : 'English Job Interview Questions and Sample Answers | LEXIS',
     description: lang === 'th'
-      ? `ฝึกตอบคำถามสัมภาษณ์งานจริงด้วยเสียงพูดภาษาอังกฤษ พร้อมคำแนะนำแบบเรียลไทม์อย่างอ่อนโยน ทดลองใช้ฟรี ${TRIAL.minutes} นาที ไม่ต้องผูกบัตร`
-      : `Practice answering real job interview questions out loud in English, with gentle real-time corrections as you go. Free ${TRIAL.minutes}-minute trial, no card required.`,
+      ? `8 คำถามสัมภาษณ์งานภาษาอังกฤษที่เจอบ่อย พร้อมตัวอย่างคำตอบและเคล็ดลับ แล้วฝึกตอบด้วยเสียงพูดกับ LEXIS ทดลองใช้ฟรี ${TRIAL.minutes} นาที ไม่ต้องผูกบัตร`
+      : `8 common English job interview questions with sample answers and tips, then practise answering out loud with LEXIS. Free ${TRIAL.minutes}-minute trial, no card required.`,
     canonical: pageUrl,
     htmlLang: lang,
     hreflang: [
@@ -125,6 +195,25 @@ export default function InterviewEnglishPage({ navigateTo, lang = 'en' }) {
                 <li key={prompt}>{prompt}</li>
               ))}
             </ul>
+          </div>
+
+          <div>
+            <h2 className="font-display font-semibold text-lg text-lexis-ink pt-2">{t.qaTitle}</h2>
+            <p className="mt-2">{t.qaIntro}</p>
+            <ol className="mt-4 divide-y divide-lexis-ink/10 border-y border-lexis-ink/10">
+              {QA.map((item, i) => (
+                <li key={item.q} className="py-5">
+                  <h3 className="font-semibold text-base text-lexis-ink">
+                    <span className="text-teal-700 mr-2">{i + 1}.</span>
+                    <span lang="en">&ldquo;{item.q}&rdquo;</span>
+                  </h3>
+                  {lang === 'th' && <p className="mt-1 text-lexis-ink/70" lang="th">{item.th}</p>}
+                  <p className="mt-3"><span className="font-semibold text-lexis-ink">{t.sample}: </span><span lang="en">{item.a}</span></p>
+                  <p className="mt-2 pl-3 border-l-2 border-teal-600/60 text-lexis-ink/75"><span className="font-semibold">{t.tipLabel}: </span>{item.tip[lang]}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4">{t.qaOutro}</p>
           </div>
 
           <div>
