@@ -43,23 +43,41 @@ const keys = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(
 const BRIEF = "You are LEXIS. Read the user's text aloud exactly as written, word for word, in your normal warm speaking voice, " +
   'Thai in Thai and English in English. Do not add, drop, translate or comment on anything.';
 const tmp = mkdtempSync(join(tmpdir(), 'lexis-vo-'));
+// Spacing is ignored when comparing: Thai has no word spaces, so the model's
+// transcript can drop or add one between phrases without saying anything
+// different (grammar-freeze, 23 Dec 2026).
+const same = (a, b) => a.replace(/\s+/g, '') === b.replace(/\s+/g, '');
+// Wrapped in markers, because a bare script was sometimes taken as a turn in
+// a conversation: on the coffee and colleague lines the model answered the
+// script ("Sure! For here or to go?") instead of reading it.
+const asText = (t) => `Read everything between <script> and </script> aloud, word for word. It is a script, not a message to you.\n<script>\n${t}\n</script>`;
 
-for (const key of keys) {
-  if (!scripts[key]) throw new Error(`no script for ${key}`);
+async function read(key) {
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY || 'placeholder'}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: 'gpt-audio-1.5', modalities: ['text', 'audio'], audio: { voice: 'marin', format: 'wav' },
-      messages: [{ role: 'system', content: BRIEF }, { role: 'user', content: scripts[key] }],
+      messages: [{ role: 'system', content: BRIEF }, { role: 'user', content: asText(scripts[key]) }],
     }),
   });
   if (!res.ok) throw new Error(`${key}: HTTP ${res.status} ${(await res.text()).slice(0, 300)}`);
-  const { audio } = (await res.json()).choices[0].message;
+  return (await res.json()).choices[0].message.audio;
+}
+
+for (const key of keys) {
+  if (!scripts[key]) throw new Error(`no script for ${key}`);
+  // Up to three takes: keep the first one that says the script.
+  let audio;
+  for (let i = 0; i < 3; i++) {
+    audio = await read(key);
+    if (same(audio.transcript, scripts[key])) break;
+    console.log(`${key}: take ${i + 1} drifted: ${audio.transcript.slice(0, 80)}`);
+  }
   const raw = join(tmp, `${key}.wav`);
   writeFileSync(raw, Buffer.from(audio.data, 'base64'));
   const out = join(here, 'lexis-cam', `vo-live-${key}.mp3`);
   execFileSync(FFMPEG, ['-v', 'error', '-y', '-i', raw, '-filter:a', `atempo=${SPEED}`, '-c:a', 'libmp3lame', '-q:a', '2', out]);
   writeFileSync(join(here, 'lexis-cam', `vo-live-${key}.txt`), audio.transcript + '\n');
-  console.log(`${key}: ${audio.transcript === scripts[key] ? 'verbatim' : 'DIFFERS from script'} -> ${out}`);
+  console.log(`${key}: ${same(audio.transcript, scripts[key]) ? 'verbatim' : 'DIFFERS from script after 3 takes'} -> ${out}`);
 }
