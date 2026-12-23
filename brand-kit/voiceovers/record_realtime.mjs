@@ -43,6 +43,7 @@ const keys = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(
 const BRIEF = "You are LEXIS. Read the user's text aloud exactly as written, word for word, in your normal warm speaking voice, " +
   'Thai in Thai and English in English. Do not add, drop, translate or comment on anything.';
 const tmp = mkdtempSync(join(tmpdir(), 'lexis-vo-'));
+const failed = [];
 // Spacing is ignored when comparing: Thai has no word spaces, so the model's
 // transcript can drop or add one between phrases without saying anything
 // different (grammar-freeze, 23 Dec 2026).
@@ -76,8 +77,17 @@ for (const key of keys) {
   }
   const raw = join(tmp, `${key}.wav`);
   writeFileSync(raw, Buffer.from(audio.data, 'base64'));
-  const out = join(here, 'lexis-cam', `vo-live-${key}.mp3`);
+  // A take that still drifts after three tries is kept for diagnosis, but
+  // never under the name the reel build reads (Codex review on PR #173): it
+  // gets a .drift name, and the run exits non-zero at the end.
+  const ok = same(audio.transcript, scripts[key]);
+  if (!ok) failed.push(key);
+  const out = join(here, 'lexis-cam', `vo-live-${key}${ok ? '' : '.drift'}.mp3`);
   execFileSync(FFMPEG, ['-v', 'error', '-y', '-i', raw, '-filter:a', `atempo=${SPEED}`, '-c:a', 'libmp3lame', '-q:a', '2', out]);
-  writeFileSync(join(here, 'lexis-cam', `vo-live-${key}.txt`), audio.transcript + '\n');
+  writeFileSync(join(here, 'lexis-cam', `vo-live-${key}${ok ? '' : '.drift'}.txt`), audio.transcript + '\n');
   console.log(`${key}: ${same(audio.transcript, scripts[key]) ? 'verbatim' : 'DIFFERS from script after 3 takes'} -> ${out}`);
+}
+if (failed.length) {
+  console.error(`no verbatim take after 3 tries: ${failed.join(', ')} (saved as .drift, not used by the reels)`);
+  process.exit(1);
 }
