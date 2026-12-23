@@ -52,8 +52,33 @@ const targets = [
   { file: 'icon-512.png', size: 512, source: favicon },
   { file: 'icon-192.png', size: 192, source: favicon },
   { file: 'apple-touch-icon.png', size: 180, source: markSvg({ variant: 'square' }) },
-  { file: 'icon-512-maskable.png', size: 512, source: markSvg({ variant: 'square', scale: 0.8 }) }
+  { file: 'icon-512-maskable.png', size: 512, source: markSvg({ variant: 'square', scale: 0.8 }) },
+  // Raster favicons for search results (22 Dec 2026). Google's result
+  // listing showed its grey globe for learnwithlexis.com: the only favicon
+  // was the SVG, there was no /favicon.ico (404) and no PNG at a multiple of
+  // 48px, which is what Google's guidance asks for. Google crops the icon to
+  // a circle, so these use the full-bleed square, not the rounded tile.
+  { file: 'favicon-48x48.png', size: 48, source: markSvg({ variant: 'square' }) },
+  { file: 'favicon-96x96.png', size: 96, source: markSvg({ variant: 'square' }) }
 ];
+// favicon.ico: 16, 32 and 48 px PNGs in one ICO container (PNG-in-ICO is
+// valid since Windows Vista and every current browser reads it). Built by
+// hand because the repo has no image library: a 6-byte header, a 16-byte
+// directory entry per image, then the PNG bytes.
+const ICO_SIZES = [16, 32, 48];
+function ico(pngs) {
+  const head = Buffer.alloc(6 + 16 * pngs.length);
+  head.writeUInt16LE(0, 0); head.writeUInt16LE(1, 2); head.writeUInt16LE(pngs.length, 4);
+  let offset = head.length;
+  pngs.forEach(({ size, buf }, i) => {
+    const e = 6 + 16 * i;
+    head.writeUInt8(size, e); head.writeUInt8(size, e + 1); head.writeUInt8(0, e + 2); head.writeUInt8(0, e + 3);
+    head.writeUInt16LE(1, e + 4); head.writeUInt16LE(32, e + 6);
+    head.writeUInt32LE(buf.length, e + 8); head.writeUInt32LE(offset, e + 12);
+    offset += buf.length;
+  });
+  return Buffer.concat([head, ...pngs.map((p) => p.buf)]);
+}
 
 // Her face for the install bar (19 Dec 2026: the mark is the letters, her
 // face goes where she talks; see lexisMark.js). Cut here in the browser so
@@ -91,6 +116,17 @@ try {
     await page.close();
     console.log(`wrote ${file} (${size}x${size}, ${buf.length} bytes)`);
   }
+  const icoPngs = [];
+  for (const size of ICO_SIZES) {
+    const page = await browser.newPage({ viewport: { width: size, height: size }, deviceScaleFactor: 1 });
+    await page.setContent(`<style>html,body{margin:0;padding:0;background:transparent}
+       svg{display:block;width:${size}px;height:${size}px}</style>${markSvg({ variant: 'square' })}`);
+    icoPngs.push({ size, buf: await page.screenshot({ omitBackground: true }) });
+    await page.close();
+  }
+  const icoBuf = ico(icoPngs);
+  writeFileSync(join(publicDir, 'favicon.ico'), icoBuf);
+  console.log(`wrote favicon.ico (${ICO_SIZES.join('/')} px, ${icoBuf.length} bytes)`);
 } finally {
   await browser.close();
 }
