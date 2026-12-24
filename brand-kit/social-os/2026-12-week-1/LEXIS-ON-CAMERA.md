@@ -16,6 +16,25 @@ change as she speaks). This rebuild uses that layout in LEXIS's own palette.
 The narrator reels (`lexis-vo-reel-th-*.mp4`) stay in the repo but are not to be
 posted unless the owner says so.
 
+## Update, 24 Dec: finished, waiting for the owner to watch them
+
+The six `brand-kit/voiceovers/lexis-cam-th-*.mp4` are now the version to post.
+
+- **Voice:** the live-lesson voice (marin at 0.85, `record_realtime.mjs`),
+  chosen by the owner on 23 Dec.
+- **Lip-sync:** HeyGen Avatar 6 Turbo in ElevenLabs. The owner watched the
+  7-Eleven test and said the lips match. The other five cost 16,362 credits.
+- **"25 minutes":** in the grammar take the trial line was heard as 25 minutes
+  by two speech models. `swap_trial_line.py` replaced it with a clean take of
+  the same words. Grab and coffee got the same treatment as a precaution. All
+  three now read as 15 in 18 out of 18 checks (three models, clip and whole
+  file).
+- **On screen:** Thai captions, the English line, and its meaning in Thai.
+- **Not checked by a Thai speaker:** the voice, the captions and the new Thai
+  meanings.
+- **Posting:** switch on TikTok's AI-generated label and "Your brand" on every
+  one. Nothing is scheduled.
+
 ## Update, 17 Dec: the voice is marin, not Aom
 
 The owner listened to the Aom reels and said the voice and the lip-sync were
@@ -39,8 +58,8 @@ moves to TikTok's AI-generated label at posting.
   audio correlation about 0.15, offset varying per clip), so it is not to be
   reused. Next to try: ElevenLabs lip-sync on one reel, cost shown first.
 
-The Aom takes and the six `lexis-cam-th-*.mp4` built from them stay in the
-repo for reference and must not be posted.
+The Aom takes stay in the repo for reference and must not be used. The reels
+built from them were replaced on 24 Dec.
 
 ## Status, 16 Dec (superseded above)
 

@@ -562,8 +562,11 @@ function requireEntitlement(req, res, next) {
       const minutes = Math.round(cap / 60);
       // The one exception is a recurring plan from before 2 Sep 2026: Stripe
       // still renews it and its minutes really do reset, so "buy another"
-      // would be asking that person to pay twice.
-      const recurring = Boolean(profile.stripe_subscription_id) && !profile.access_expires_at;
+      // would be asking that person to pay twice. The subscription id alone
+      // decides it, as in paidAccessActive(): redeem_pass leaves it in place, so
+      // someone who also bought a pass that has since run out has both it and
+      // an expiry date (Codex, PR #175).
+      const recurring = Boolean(profile.stripe_subscription_id);
       return res.status(403).json({
         error: 'FAIR_USE_REACHED',
         reason: recurring ? 'plan_minutes' : 'pass_minutes',
