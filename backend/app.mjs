@@ -543,10 +543,14 @@ function requireEntitlement(req, res, next) {
   const isTrialValid = profile.subscription_status === 'free_trial' && profile.seconds_used < profile.max_allowed_seconds;
 
   if (!isPaid && !isTrialValid) {
-    const message = profile.subscription_status === 'free_trial' || profile.subscription_status === 'expired'
-      ? 'Free trial limit reached. Please upgrade to a Weekly or Monthly Pass.'
-      : 'Your pass has ended. Buy another one to keep going — passes never renew on their own.';
-    return res.status(403).json({ error: 'TRIAL_EXHAUSTED', message });
+    // `reason` is what the app words its message from, in Thai or English
+    // (frontend/src/content/appText.js, `limits`). `message` is the English
+    // fallback for anything else reading this response.
+    const reason = profile.subscription_status === 'free_trial' || profile.subscription_status === 'expired' ? 'trial' : 'pass_ended';
+    const message = reason === 'trial'
+      ? 'Your free trial minutes are used up. Choose a pass to keep talking.'
+      : 'Your pass has ended. Choose another to keep talking. Passes never renew on their own.';
+    return res.status(403).json({ error: 'TRIAL_EXHAUSTED', reason, message });
   }
 
   if (isPaid) {
@@ -555,14 +559,23 @@ function requireEntitlement(req, res, next) {
       // A distinct code from TRIAL_EXHAUSTED on purpose. This person is
       // already paying, so the frontend must not answer them with an
       // "upgrade your pass" prompt and a pricing link.
+      const minutes = Math.round(cap / 60);
+      // The one exception is a recurring plan from before 2 Sep 2026: Stripe
+      // still renews it and its minutes really do reset, so "buy another"
+      // would be asking that person to pay twice.
+      const recurring = Boolean(profile.stripe_subscription_id) && !profile.access_expires_at;
       return res.status(403).json({
         error: 'FAIR_USE_REACHED',
+        reason: recurring ? 'plan_minutes' : 'pass_minutes',
+        minutes,
         // "next billing period" was left over from subscriptions. Passes do
         // not renew and there is no next period — the allowance belongs to
         // the pass, so the only way to more minutes is another pass. Saying
         // otherwise tells someone to wait for a reset that never arrives,
         // and contradicts both the Terms and PricingPage's fair-use line.
-        message: `You've reached this pass's fair-use limit of ${Math.round(cap / 60)} minutes. Passes don't renew, so buy another one whenever you'd like to keep going.`
+        message: recurring
+          ? `You've used all ${minutes} minutes for this period. They reset when your next one starts.`
+          : `You've used all ${minutes} minutes in this pass. Buy another to keep going.`
       });
     }
   }

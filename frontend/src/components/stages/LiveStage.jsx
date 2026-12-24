@@ -58,7 +58,7 @@ function TutorAvatarSVG({ isConnected, isConnecting, tutorLevel, openness = null
   // rather than a coincidence of the layout.
   const gradientId = useId();
   return (
-    <svg viewBox="0 0 100 100" className="w-20 h-20 md:w-28 md:h-28" role="img" aria-label="LEXIS tutor avatar">
+    <svg viewBox="0 0 100 100" className="w-20 h-20 md:w-28 md:h-28" role="img" aria-label="LEXIS">
       <defs>
         <radialGradient id={gradientId} cx="35%" cy="30%" r="80%">
           <stop offset="0%" stopColor={active ? '#0f766e' : '#1e293b'} />
@@ -162,6 +162,7 @@ const STATUS_COLOR = {
 };
 
 export default function LiveStage({
+  t,
   voiceState,
   isConnected,
   isConnecting,
@@ -207,7 +208,8 @@ export default function LiveStage({
       <div className="relative z-10 w-full max-w-4xl flex justify-end">
         <button
           onClick={onEndCall}
-          title="End session"
+          title={t.live.endTitle}
+          aria-label={t.live.endTitle}
           className="p-2 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
         >
           <X className="w-5 h-5" aria-hidden="true" />
@@ -218,14 +220,14 @@ export default function LiveStage({
         <div className="relative z-10 w-full max-w-4xl mt-2 p-4 bg-lexis-action/10 border border-lexis-action/30 rounded-2xl flex items-center justify-between gap-3">
           <div className="flex items-center space-x-3 text-lexis-action text-xs">
             <AlertCircle className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-            <span>LEXIS is talking, but your browser blocked the audio. Tap to enable it.</span>
+            <span>{t.live.blocked}</span>
           </div>
           <button
             onClick={onEnableAudio}
             className="px-4 py-1.5 bg-lexis-action text-lexis-navy font-bold text-xs rounded-xl flex items-center space-x-1 flex-shrink-0"
           >
             <Volume2 className="w-4 h-4" aria-hidden="true" />
-            <span>Enable Audio</span>
+            <span>{t.live.enable}</span>
           </button>
         </div>
       )}
@@ -257,35 +259,35 @@ export default function LiveStage({
         <div className="flex flex-wrap items-center justify-center gap-2 mt-8 bg-white/5 border border-white/10 p-2 rounded-2xl shadow-xl">
           <button
             onClick={onToggleMute}
-            title={isMuted ? 'Unmute your mic' : 'Mute your mic'}
+            title={isMuted ? t.live.unmute : t.live.mute}
             className={`flex flex-col items-center gap-1 px-2.5 py-2.5 rounded-xl border text-xs font-medium ${isMuted ? 'bg-rose-500/20 border-rose-500/50 text-rose-300' : 'bg-white/5 border-white/10 text-slate-200'}`}
           >
             {isMuted ? <MicOff className="w-5 h-5" aria-hidden="true" /> : <Mic className="w-5 h-5" aria-hidden="true" />}
-            <span>{isMuted ? 'Muted' : 'Mic on'}</span>
+            <span>{isMuted ? t.live.micOff : t.live.micOn}</span>
           </button>
           <button
             onClick={onToggleSpeakerMute}
-            title={isSpeakerMuted ? 'Unmute LEXIS' : 'Mute LEXIS'}
+            title={isSpeakerMuted ? t.live.unmuteLexis : t.live.muteLexis}
             className={`flex flex-col items-center gap-1 px-2.5 py-2.5 rounded-xl border text-xs font-medium ${isSpeakerMuted ? 'bg-lexis-action/20 border-lexis-action/50 text-lexis-action' : 'bg-white/5 border-white/10 text-slate-200'}`}
           >
             {isSpeakerMuted ? <VolumeX className="w-5 h-5" aria-hidden="true" /> : <Volume2 className="w-5 h-5" aria-hidden="true" />}
-            <span>{isSpeakerMuted ? 'Silenced' : 'Sound on'}</span>
+            <span>{isSpeakerMuted ? t.live.soundOff : t.live.soundOn}</span>
           </button>
           <button
             onClick={onInterrupt}
             disabled={voiceState !== 'speaking'}
-            title={voiceState === 'speaking' ? 'Jump in and interrupt LEXIS' : 'Nothing to interrupt right now'}
+            title={voiceState === 'speaking' ? t.live.interruptTitle : t.live.interruptIdle}
             className="flex flex-col items-center gap-1 px-2.5 py-2.5 bg-white/5 border border-white/10 text-slate-200 rounded-xl hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none text-xs font-medium transition-opacity"
           >
             <Hand className="w-5 h-5 text-lexis-action" aria-hidden="true" />
-            <span>Interrupt</span>
+            <span>{t.live.interrupt}</span>
           </button>
           <button
             onClick={onEndCall}
             className="flex flex-col items-center gap-1 px-3 py-2.5 bg-rose-500/10 border border-rose-500/30 text-rose-300 font-semibold rounded-xl text-xs"
           >
             {isConnecting ? <RotateCcw className="w-5 h-5 animate-spin" aria-hidden="true" /> : <PhoneOff className="w-5 h-5" aria-hidden="true" />}
-            <span>End Session</span>
+            <span>{t.live.end}</span>
           </button>
         </div>
 
@@ -298,10 +300,10 @@ export default function LiveStage({
             slightly behind speech. */}
         {transcripts.length > 0 && (
           <div ref={transcriptContainerRef} className="w-full mt-10 bg-white/5 border border-white/10 rounded-2xl p-4 max-h-60 overflow-y-auto space-y-3">
-            <div className="text-[11px] text-slate-500 uppercase tracking-wider mb-2">Conversation</div>
+            <div className="text-[11px] text-slate-500 uppercase tracking-wider mb-2">{t.live.conversation}</div>
             {transcripts.map((item, idx) => (
               <div key={idx} className={`text-sm leading-relaxed p-3 rounded-xl ${item.speaker === 'lexis' ? 'bg-teal-950/30 border border-teal-800/30 text-teal-100 ml-4' : 'bg-white/5 border border-white/10 text-slate-300 mr-4'}`}>
-                <span className="font-bold uppercase text-[11px] tracking-wider mr-2 opacity-60">{item.speaker === 'lexis' ? 'LEXIS:' : 'You:'}</span>
+                <span className="font-bold uppercase text-[11px] tracking-wider mr-2 opacity-60">{item.speaker === 'lexis' ? 'LEXIS:' : t.live.you}</span>
                 {item.text}
                 {item.speaker === 'lexis' && item.translation && (
                   <div className="mt-1.5 pt-1.5 border-t border-teal-800/30 text-teal-300/70 italic leading-relaxed">

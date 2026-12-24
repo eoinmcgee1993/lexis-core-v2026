@@ -1,6 +1,7 @@
 // frontend/src/App.jsx — client-side router
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { rememberPathLang } from './lib/uiLang';
 import InstallPrompt from './components/InstallPrompt';
 import LandingPage from './pages/LandingPage';
 import PricingPage from './pages/PricingPage';
@@ -58,6 +59,10 @@ function RouteController() {
     window.history.pushState({}, '', path);
     setCurrentPath(normalizePath(path));
   };
+
+  // /auth and /app have no /th twin, so what the visitor was reading has to
+  // be carried over to them. See lib/uiLang.js.
+  useEffect(() => { rememberPathLang(currentPath); }, [currentPath]);
 
   useEffect(() => {
     const handlePopState = () => setCurrentPath(normalizePath(window.location.pathname));

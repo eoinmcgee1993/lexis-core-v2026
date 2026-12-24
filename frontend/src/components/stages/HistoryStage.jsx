@@ -9,22 +9,15 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ChevronDown, CheckCircle2, Loader2 } from 'lucide-react';
 
-const TOPIC_LABELS = {
-  everyday: 'Everyday Talk',
-  work: 'Work & Business',
-  travel: 'Travel & Culture',
-  hospitality: 'Hotel & Hospitality'
-};
-
-function formatDate(iso) {
+function formatDate(iso, locale) {
   try {
-    return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    return new Date(iso).toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' });
   } catch {
     return '';
   }
 }
 
-function HistoryCard({ entry }) {
+function HistoryCard({ entry, t }) {
   const [expanded, setExpanded] = useState(false);
   const hasDetail = !entry.insufficient && (entry.strengths?.length > 0 || entry.improvements?.length > 0);
 
@@ -36,13 +29,13 @@ function HistoryCard({ entry }) {
       >
         <div>
           <div className="text-sm font-semibold text-lexis-ink">
-            {entry.direction === 'th' ? 'Thai' : 'English'} · {entry.topic ? TOPIC_LABELS[entry.topic] || entry.topic : 'Just Talk'}
+            {t.history.learning[entry.direction === 'th' ? 'th' : 'en']} · {entry.topic ? t.topics[entry.topic]?.label || entry.topic : t.justTalk}
           </div>
-          <div className="text-xs text-lexis-ink/65 mt-0.5">{formatDate(entry.created_at)}</div>
+          <div className="text-xs text-lexis-ink/65 mt-0.5">{formatDate(entry.created_at, t.dateLocale)}</div>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
           {entry.insufficient ? (
-            <span className="text-[10px] uppercase tracking-wide text-lexis-ink/65">Too short to grade</span>
+            <span className="text-[10px] uppercase tracking-wide text-lexis-ink/65">{t.history.short}</span>
           ) : (
             <span className="text-sm font-display font-semibold text-teal-700">{entry.confidence}%</span>
           )}
@@ -81,36 +74,37 @@ function HistoryCard({ entry }) {
   );
 }
 
-export default function HistoryStage({ history, historyLoading, historyError, onBack }) {
+export default function HistoryStage({ t, history, historyLoading, historyError, onBack }) {
   return (
     <div className="min-h-[100dvh] lexis-canvas-gradient text-lexis-ink font-sans flex flex-col">
       <div className="w-full max-w-2xl mx-auto flex items-center p-4 md:p-6">
         <button onClick={onBack} className="flex items-center gap-2 text-sm text-lexis-ink/70 hover:text-lexis-ink transition-colors">
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          <span>Back</span>
+          <span>{t.back}</span>
         </button>
       </div>
 
       <div className="flex-1 w-full max-w-2xl mx-auto px-6 pb-12">
-        <h1 className="font-display font-semibold text-2xl mb-6">Your practice history</h1>
+        <h1 className="font-display font-semibold text-2xl mb-6">{t.history.title}</h1>
 
         {historyLoading && (
           <div className="flex flex-col items-center gap-3 py-12 text-lexis-ink/70">
             <Loader2 className="w-6 h-6 animate-spin" aria-hidden="true" />
+            <span className="sr-only">{t.history.loading}</span>
           </div>
         )}
 
         {!historyLoading && historyError && (
-          <p className="text-sm text-lexis-ink/75 py-8 text-center">Couldn't load your history right now, try again in a moment.</p>
+          <p className="text-sm text-lexis-ink/75 py-8 text-center">{t.history.failed}</p>
         )}
 
         {!historyLoading && !historyError && history.length === 0 && (
-          <p className="text-sm text-lexis-ink/70 py-8 text-center">No sessions yet. Your practice history will show up here after your first conversation.</p>
+          <p className="text-sm text-lexis-ink/70 py-8 text-center">{t.history.empty}</p>
         )}
 
         {!historyLoading && !historyError && history.length > 0 && (
           <div className="space-y-3">
-            {history.map((entry) => <HistoryCard key={entry.id} entry={entry} />)}
+            {history.map((entry) => <HistoryCard key={entry.id} entry={entry} t={t} />)}
           </div>
         )}
       </div>

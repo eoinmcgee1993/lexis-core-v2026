@@ -21,6 +21,8 @@ import { reportError } from '../lib/errorReporting';
 import { analyseFrame, emptyVisemes } from '../lib/visemes';
 
 import { hasLiveAccess } from '../lib/entitlement';
+import { APP_TEXT } from '../content/appText';
+import { getUiLang, setUiLang } from '../lib/uiLang';
 
 // True when two mouth frames differ enough to be worth a re-render.
 //
@@ -82,26 +84,41 @@ const RECONNECT_GRACE_MS = 8000;
 //   reconnecting  — connectionState dropped to 'disconnected'; inside the grace window above
 //   error         — a real, terminal failure (see sessionError for the message)
 
-// Translates getUserMedia's raw DOMException names into wording a student
-// can actually act on, instead of browser-internal phrasing like "Requested
-// device not found". Falls back to the browser's own message for anything
-// not recognized, so a genuinely new failure mode isn't silently hidden.
-function describeMicError(err) {
+// An error whose cause has its own wording. `key` indexes APP_TEXT.errors;
+// `message` is the technical detail, for the error log only.
+function appError(key, message) {
+  return Object.assign(new Error(message), { key });
+}
+
+// Sorts getUserMedia's raw DOMException names into causes a student can act
+// on. An unrecognised one gets the general wording, and the browser's own
+// message still reaches the error log, so a new failure isn't hidden.
+function micErrorKey(err) {
   switch (err.name) {
     case 'NotFoundError':
     case 'DevicesNotFoundError':
-      return 'No microphone detected. Please connect a microphone and try again.';
+      return 'micNone';
     case 'NotAllowedError':
     case 'PermissionDeniedError':
-      return 'Microphone access denied. Please allow microphone access in your browser settings and try again.';
+      return 'micDenied';
     case 'NotReadableError':
     case 'TrackStartError':
-      return 'Could not access your microphone: it may be in use by another application.';
+      return 'micBusy';
     case 'SecurityError':
-      return "Microphone access is blocked by your browser's security settings.";
+      return 'micBlocked';
     default:
-      return err.message || 'Microphone access failed.';
+      return 'micOther';
   }
+}
+
+// Turns a 403 from the backend into { kind, minutes } for WelcomeStage. The
+// backend sends `reason`; the fallbacks cover the minutes between the two
+// Vercel projects deploying, when an older API is still answering.
+function limitFrom(err, profile) {
+  if (err.error === 'FAIR_USE_REACHED') {
+    return { kind: err.reason || (profile?.access_expires_at ? 'pass_minutes' : 'plan_minutes'), minutes: err.minutes };
+  }
+  return { kind: err.reason || (['free_trial', 'expired'].includes(profile?.subscription_status) ? 'trial' : 'pass_ended') };
 }
 
 export default function LexisApp({ navigateTo }) {
@@ -111,8 +128,18 @@ export default function LexisApp({ navigateTo }) {
 
   // Authenticated session UI, not marketing content — same noindex
   // treatment as AuthPage.jsx, both belonging to /app.
+  // What the screens are written in, not what is being learned.
+  const [uiLang, setUiLangState] = useState(getUiLang);
+  const t = APP_TEXT[uiLang];
+  const switchUiLang = () => {
+    const next = uiLang === 'th' ? 'en' : 'th';
+    setUiLang(next);
+    setUiLangState(next);
+  };
+
   useSeo({
     title: 'LEXIS',
+    htmlLang: uiLang,
     robots: 'noindex, nofollow'
   });
 
@@ -135,6 +162,10 @@ export default function LexisApp({ navigateTo }) {
   // Stage machine — see the file header. 'welcome' is always the entry
   // point; nothing auto-advances past it.
   const [stage, setStage] = useState('welcome');
+  // Each stage is a new screen in one document, so without this it opens
+  // wherever the last one was scrolled to: on a small phone that put the top
+  // of the error and out-of-minutes messages above the fold.
+  useEffect(() => { window.scrollTo(0, 0); }, [stage]);
 
   // Feedback (State 04) — result of one POST /api/feedback call, fired by
   // the effect below whenever `stage` becomes 'feedback'. `feedback` can be
@@ -154,14 +185,19 @@ export default function LexisApp({ navigateTo }) {
 
   // State Management
   const [voiceState, setVoiceState] = useState('idle'); // see VOICE_STATES doc above
-  const [status, setStatus] = useState('Ready when you are'); // human-readable line shown in LiveStage, updated in lockstep with voiceState
+  const [status, setStatus] = useState(t.status.ready); // human-readable line shown in LiveStage, updated in lockstep with voiceState
   // Surfaces a session that failed before ever connecting (mic denied, SDP
   // exchange failure, token broker error, etc.) — set in startSession's
   // catch block, shown as a banner on WelcomeStage since that's exactly
   // where endSession() routes a never-connected attempt back to. Distinct
-  // from `upgradeMessage` below (a specific, expected 403 case with its own
-  // "View Pricing" CTA) — this is the generic catch-all. Cleared at the
-  // start of every new attempt.
+  // from `limit` below (a specific, expected 403 case with its own "See
+  // passes" CTA) — this is the generic catch-all. Cleared at the start of
+  // every new attempt. Holds a key into APP_TEXT.errors, never raw text: an
+  // OpenAI 429 body once reached the screen as "SDP exchange failed with
+  // status 429: {...}". The raw text goes to reportError instead.
+  //
+  // Also set when a live call drops. That used to go only to `status`, which
+  // LiveStage shows and endSession had already closed, so nobody saw it.
   const [sessionError, setSessionError] = useState('');
   const [transcripts, setTranscripts] = useState([]);
   const [audioLevel, setAudioLevel] = useState(0);
@@ -175,11 +211,9 @@ export default function LexisApp({ navigateTo }) {
   const [tutorMouth, setTutorMouth] = useState({ openness: 0, visemes: emptyVisemes() });
   const [isMuted, setIsMuted] = useState(false);
   const [isSpeakerMuted, setIsSpeakerMuted] = useState(false);
-  const [upgradeRequired, setUpgradeRequired] = useState(false);
-  const [upgradeMessage, setUpgradeMessage] = useState('');
-  // True when the 403 was a paying subscriber's fair-use ceiling rather
-  // than an exhausted trial — WelcomeStage drops the pricing CTA for it.
-  const [upgradeIsFairUse, setUpgradeIsFairUse] = useState(false);
+  // Why the backend refused a session, as { kind, minutes }, or null. `kind`
+  // is a key into APP_TEXT.limits.
+  const [limit, setLimit] = useState(null);
   // Cancel Plan (WelcomeStage's header control, per RefundPage.jsx's
   // "Cancelling a plan" section) — POST /api/stripe/cancel sets Stripe's
   // cancel_at_period_end flag, which leaves profile.subscription_status as
@@ -188,7 +222,7 @@ export default function LexisApp({ navigateTo }) {
   // "won't renew" state has to be tracked locally here rather than read
   // off `profile`, which won't reflect it until the period is over.
   const [cancelLoading, setCancelLoading] = useState(false);
-  const [cancelError, setCancelError] = useState('');
+  const [cancelError, setCancelError] = useState(false);
   const [cancelAtPeriodEnd, setCancelAtPeriodEnd] = useState(false);
   const [cancelPeriodEnd, setCancelPeriodEnd] = useState(null);
   const [targetLanguage, setTargetLanguage] = useState(() => {
@@ -679,19 +713,19 @@ export default function LexisApp({ navigateTo }) {
     wasConnectedRef.current = false;
 
     setVoiceState('connecting');
-    setStatus('Getting things ready...');
-    setUpgradeRequired(false);
+    setStatus(t.status.preparing);
+    setLimit(null);
     setSessionError('');
     setAudioBlocked(false);
 
     // Local, not React state: the catch block below needs to know whether
     // *this* attempt already surfaced the trial-exhausted banner (which has
-    // its own message + "View Pricing" CTA) so it doesn't also stack the
-    // generic sessionError banner on top. Reading the `upgradeRequired`
+    // its own message + "See passes" CTA) so it doesn't also stack the
+    // generic sessionError banner on top. Reading the `limit`
     // React state there would hit the same stale-closure problem
     // documented on startSession's directionOverride param above —
-    // setUpgradeRequired(true) a few lines up doesn't change what
-    // `upgradeRequired` evaluates to later in this same synchronous
+    // setLimit(...) a few lines up doesn't change what
+    // `limit` evaluates to later in this same synchronous
     // function run, only what it'll be on the *next* render.
     let isUpgradeError = false;
 
@@ -708,29 +742,19 @@ export default function LexisApp({ navigateTo }) {
 
       if (!tokenRes.ok) {
         const err = await tokenRes.json().catch(() => ({}));
-        // FAIR_USE_REACHED is a paying subscriber hitting their
-        // per-period ceiling, not a trial running out — same 403, but
-        // answering it with "upgrade your pass" and a pricing link would
-        // be telling someone who already pays to pay again.
         if (tokenRes.status === 403 && (err.error === 'TRIAL_EXHAUSTED' || err.error === 'FAIR_USE_REACHED')) {
-          const fairUse = err.error === 'FAIR_USE_REACHED';
-          const fallback = fairUse
-            ? "You've reached this period's fair-use limit. It resets at the start of your next billing period."
-            : 'Free trial limit reached. Please upgrade your pass.';
           isUpgradeError = true;
-          setUpgradeRequired(true);
-          setUpgradeIsFairUse(fairUse);
-          setUpgradeMessage(err.message || fallback);
-          throw new Error(err.message || fallback);
+          setLimit(limitFrom(err, profile));
+          throw new Error(err.message || err.error);
         }
-        throw new Error(err.error || `Broker error status: ${tokenRes.status}`);
+        throw appError(tokenRes.status === 401 ? 'expired' : 'connect', err.error || `Broker error status: ${tokenRes.status}`);
       }
 
       const data = await tokenRes.json();
       const clientSecret = data.client_secret;
       if (!clientSecret) throw new Error('Received invalid client secret from token broker.');
 
-      setStatus('Connecting you to LEXIS...');
+      setStatus(t.status.connecting);
 
       // 2. Instantiate PeerConnection
       const pc = new RTCPeerConnection({
@@ -751,7 +775,7 @@ export default function LexisApp({ navigateTo }) {
             reconnectTimeoutRef.current = null;
           }
           wasConnectedRef.current = true;
-          setStatus('LEXIS is listening');
+          setStatus(t.status.waiting);
           setVoiceState('listening');
 
           // Trigger 30-second Telemetry Heartbeat. Re-fetch the session on
@@ -767,7 +791,8 @@ export default function LexisApp({ navigateTo }) {
             try {
               const { data: { session: freshSession } } = await supabase.auth.getSession();
               if (!freshSession) {
-                endSession('Session expired. Please sign in again.');
+                setSessionError('expired');
+                endSession();
                 return;
               }
               const res = await fetch(`${BACKEND_URL}/api/heartbeat`, {
@@ -779,13 +804,8 @@ export default function LexisApp({ navigateTo }) {
               });
               if (res.status === 403) {
                 const err = await res.json().catch(() => ({}));
-                const fairUse = err.error === 'FAIR_USE_REACHED';
-                setUpgradeRequired(true);
-                setUpgradeIsFairUse(fairUse);
-                setUpgradeMessage(err.message || (fairUse
-                  ? "You've reached this period's fair-use limit."
-                  : 'Usage limit reached. Please upgrade your pass.'));
-                endSession(fairUse ? 'Fair-use limit reached.' : 'Usage limit reached.');
+                setLimit(limitFrom(err, profile));
+                endSession();
               } else if (res.ok) {
                 refreshProfile(); // keeps the header's remaining-time display live
               }
@@ -802,7 +822,8 @@ export default function LexisApp({ navigateTo }) {
             clearTimeout(reconnectTimeoutRef.current);
             reconnectTimeoutRef.current = null;
           }
-          endSession('Connection lost. Tap Start to try again.');
+          setSessionError('dropped');
+          endSession();
 
         } else if (pc.connectionState === 'disconnected') {
           // See RECONNECT_GRACE_MS's comment above — give a real recovery a
@@ -810,7 +831,7 @@ export default function LexisApp({ navigateTo }) {
           // timer at a time (repeated flapping between disconnected states
           // shouldn't stack up timeouts).
           setVoiceState('reconnecting');
-          setStatus('Reconnecting...');
+          setStatus(t.status.reconnecting);
           if (reconnectTimeoutRef.current) clearTimeout(reconnectTimeoutRef.current);
           reconnectTimeoutRef.current = setTimeout(() => {
             reconnectTimeoutRef.current = null;
@@ -821,7 +842,8 @@ export default function LexisApp({ navigateTo }) {
             // connecting new session must not get killed by an old timer
             // that was only ever watching the previous one.
             if (pcRef.current === pc && pc.connectionState !== 'connected') {
-              endSession('Connection lost. Tap Start to try again.');
+              setSessionError('dropped');
+              endSession();
             }
           }, RECONNECT_GRACE_MS);
         }
@@ -881,7 +903,7 @@ export default function LexisApp({ navigateTo }) {
         // web dev) can act on. Both the strict attempt above and its
         // OverconstrainedError fallback land here on final failure, so this
         // is the one place that needs to know the friendly wording.
-        throw new Error(describeMicError(mediaErr));
+        throw appError(micErrorKey(mediaErr), `${mediaErr.name}: ${mediaErr.message}`);
       }
 
       mediaStreamRef.current = stream;
@@ -898,7 +920,7 @@ export default function LexisApp({ navigateTo }) {
           if (event.type === 'response.created') {
             isAssistantSpeakingRef.current = true;
             setVoiceState('speaking');
-            setStatus('LEXIS is speaking...');
+            setStatus(t.status.speaking);
             // Every barge-in below (auto via VAD, or the manual hand
             // button) explicitly pauses the <audio> element — and pause()
             // doesn't auto-reverse itself just because the same underlying
@@ -930,7 +952,7 @@ export default function LexisApp({ navigateTo }) {
               sendClientEvent({ type: 'output_audio_buffer.clear' });
               isAssistantSpeakingRef.current = false;
             }
-            setStatus('Listening...');
+            setStatus(t.status.hearing);
             if (wasBargeIn) {
               // A real interruption — flash 'interrupted' briefly ("Your
               // turn") before settling into the ordinary listening state,
@@ -952,11 +974,11 @@ export default function LexisApp({ navigateTo }) {
             // saying "Listening..." through that whole gap, which reads as
             // stalled rather than working.
             setVoiceState('processing');
-            setStatus('Thinking...');
+            setStatus(t.status.thinking);
           } else if (event.type === 'response.done') {
             isAssistantSpeakingRef.current = false;
             setVoiceState('listening');
-            setStatus('LEXIS is listening');
+            setStatus(t.status.waiting);
             // Kick off the live-translation subtitle for the turn that just
             // finished — see requestTranslation's own comment above for why
             // this is a separate async call rather than blocking anything.
@@ -1027,14 +1049,14 @@ export default function LexisApp({ navigateTo }) {
       // failure (mic denied, SDP exchange failure, a generic token-broker
       // error) became completely invisible the moment the student landed
       // back on Welcome, with nothing telling them what went wrong or that
-      // anything went wrong at all. upgradeRequired already covers the
+      // anything went wrong at all. `limit` already covers the
       // specific 403 case with its own message/CTA; this is the catch-all
       // for everything else.
       if (!isUpgradeError) {
-        setSessionError(err.message);
+        setSessionError(err.key || 'connect');
         reportError('Session Start Failed', err, { direction });
       }
-      endSession(`Error: ${err.message}`);
+      endSession();
     }
   };
 
@@ -1090,7 +1112,7 @@ export default function LexisApp({ navigateTo }) {
   // tracked here rather than read off `profile`.
   const handleCancelPlan = useCallback(async () => {
     setCancelLoading(true);
-    setCancelError('');
+    setCancelError(false);
     try {
       const res = await fetch(`${BACKEND_URL}/api/stripe/cancel`, {
         method: 'POST',
@@ -1102,7 +1124,7 @@ export default function LexisApp({ navigateTo }) {
       setCancelAtPeriodEnd(true);
       setCancelPeriodEnd(data.currentPeriodEnd || null);
     } catch (err) {
-      setCancelError(err.message || 'Could not cancel your plan. Please try again.');
+      setCancelError(true);
       reportError('Cancel Plan Failed', err);
     } finally {
       setCancelLoading(false);
@@ -1119,11 +1141,11 @@ export default function LexisApp({ navigateTo }) {
     startSession(targetLanguage, topicKey);
   };
 
-  // finalStatus lets a caller that already knows *why* the session is
-  // ending say so, instead of this unconditionally stamping over it with a
-  // generic message — every failure mode used to collapse into the same
-  // uninformative status, which was reported live as a real complaint.
-  const endSession = (finalStatus = 'Session ended — see you next time!') => {
+  // A caller that knows *why* the session is ending says so with
+  // setSessionError or setLimit first; WelcomeStage shows both. This used to
+  // take the reason as a status string, but LiveStage is the only thing that
+  // renders `status` and it is unmounted below, so the reason was never seen.
+  const endSession = () => {
     if (heartbeatIntervalRef.current) {
       clearInterval(heartbeatIntervalRef.current);
       heartbeatIntervalRef.current = null;
@@ -1158,7 +1180,7 @@ export default function LexisApp({ navigateTo }) {
     remoteAudioRef.current = null;
     isAssistantSpeakingRef.current = false;
     setVoiceState('idle');
-    setStatus(finalStatus);
+    setStatus(t.status.ended);
     setAudioLevel(0);
     setTutorLevel(0);
     setTutorMouth({ openness: 0, visemes: emptyVisemes() });
@@ -1182,12 +1204,13 @@ export default function LexisApp({ navigateTo }) {
   }
 
   if (stage === 'topics') {
-    return <TopicStage onBack={() => setStage('welcome')} onPickTopic={handlePickTopic} />;
+    return <TopicStage t={t} onBack={() => setStage('welcome')} onPickTopic={handlePickTopic} />;
   }
 
   if (stage === 'live') {
     return (
       <LiveStage
+        t={t}
         voiceState={voiceState}
         isConnected={isConnected}
         isConnecting={isConnecting}
@@ -1229,6 +1252,7 @@ export default function LexisApp({ navigateTo }) {
   if (stage === 'history') {
     return (
       <HistoryStage
+        t={t}
         history={history}
         historyLoading={historyLoading}
         historyError={historyError}
@@ -1240,21 +1264,21 @@ export default function LexisApp({ navigateTo }) {
   // stage === 'welcome'
   return (
     <WelcomeStage
+      t={t}
+      onSwitchLang={switchUiLang}
       targetLanguage={targetLanguage}
       onSelectLanguage={selectTargetLanguage}
       onStartTalking={() => setStage('topics')}
       profile={profile}
       justPaid={justPaid}
       justSponsored={justSponsored}
-      upgradeRequired={upgradeRequired}
-      upgradeMessage={upgradeMessage}
-      upgradeIsFairUse={upgradeIsFairUse}
+      limit={limit}
       sessionError={sessionError}
       onDismissSessionError={() => setSessionError('')}
-      onViewPricing={() => navigateTo('/pricing')}
+      onViewPricing={() => navigateTo(uiLang === 'th' ? '/th/pricing' : '/pricing')}
       onViewHistory={() => setStage('history')}
       onSignOut={() => { endSession(); signOut(); }}
-      onGoHome={() => navigateTo('/')}
+      onGoHome={() => navigateTo(uiLang === 'th' ? '/th' : '/')}
       onCancelPlan={handleCancelPlan}
       cancelLoading={cancelLoading}
       cancelError={cancelError}
