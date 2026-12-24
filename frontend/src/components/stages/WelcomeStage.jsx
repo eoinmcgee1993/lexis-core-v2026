@@ -12,7 +12,8 @@ import { Mic, LogOut, AlertCircle, CreditCard, Clock, X, History } from 'lucide-
 import LexisMark from '../LexisMark';
 import { passDaysLeft, hasLiveAccess } from '../../lib/entitlement';
 
-function formatUsageLabel(profile) {
+function formatUsageLabel(profile, t) {
+  const tier = t.tiers[profile.subscription_tier] || profile.subscription_tier;
   if (profile.subscription_status === 'active') {
     // Was "unlimited". A per-period fair-use ceiling now exists
     // (FAIR_USE_MINUTES in backend/app.mjs), so this meter must not claim
@@ -32,40 +33,40 @@ function formatUsageLabel(profile) {
     // passes have it; the recurring plans sold before 2 Sep 2026 leave
     // access_expires_at NULL and fall back to the bare plan name.
     const daysLeft = passDaysLeft(profile);
-    if (daysLeft === null) return `${profile.subscription_tier} plan`;
+    if (daysLeft === null) return t.planOnly(tier);
     // 0 is only ever reachable once the pass has actually run out — days
     // are rounded up, so the final partial day reads as "last day". That
     // matters: subscription_status stays 'active' after a pass expires
     // (nothing in Stripe fires to change it), so without this branch a
     // lapsed pass would keep displaying a day count forever while the
     // backend was already refusing to start sessions.
-    if (daysLeft <= 0) return `${profile.subscription_tier} pass ended`;
-    if (daysLeft === 1) return `${profile.subscription_tier} pass · last day`;
-    return `${profile.subscription_tier} pass · ${daysLeft} days left`;
+    if (daysLeft <= 0) return t.passEnded(tier);
+    if (daysLeft === 1) return t.passLastDay(tier);
+    return t.passDays(tier, daysLeft);
   }
   const remaining = Math.max(0, (profile.max_allowed_seconds || 0) - (profile.seconds_used || 0));
   const mins = Math.floor(remaining / 60);
   const secs = remaining % 60;
-  return `${mins}m ${secs}s left in trial`;
+  return t.trialLeft(mins, secs);
 }
 
 // currentPeriodEnd comes straight from Stripe's subscription object — a
 // Unix timestamp in seconds, hence the *1000.
-function formatPeriodEnd(currentPeriodEnd) {
+function formatPeriodEnd(currentPeriodEnd, locale) {
   if (!currentPeriodEnd) return '';
-  return new Date(currentPeriodEnd * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  return new Date(currentPeriodEnd * 1000).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 export default function WelcomeStage({
+  t,
+  onSwitchLang,
   targetLanguage,
   onSelectLanguage,
   onStartTalking,
   profile,
   justPaid,
   justSponsored,
-  upgradeRequired,
-  upgradeMessage,
-  upgradeIsFairUse = false,
+  limit = null,
   sessionError,
   onDismissSessionError,
   onViewPricing,
@@ -99,11 +100,14 @@ export default function WelcomeStage({
           <LexisMark className="w-7 h-7 block motion-safe:transition-transform motion-safe:group-hover:scale-105" />
           LEXIS
         </button>
-        <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
+        {/* Below sm the usage line takes its own row under the logo and the
+            controls, which stay together: as one wrapping row, sign-out fell
+            onto a line by itself in Thai. */}
+        <div className="order-last w-full sm:order-none sm:w-auto sm:ml-auto sm:mr-3 flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
           {profile && (
             <span className="flex items-center gap-1.5 text-xs text-lexis-ink/70">
               <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{formatUsageLabel(profile)}</span>
+              <span>{formatUsageLabel(profile, t)}</span>
             </span>
           )}
 
@@ -115,20 +119,20 @@ export default function WelcomeStage({
           {profile?.subscription_status === 'active' && profile?.stripe_subscription_id && !cancelAtPeriodEnd && (
             confirmingCancel ? (
               <span className="flex items-center gap-1.5 text-xs">
-                <span className="text-lexis-ink/70">Cancel plan?</span>
+                <span className="text-lexis-ink/70">{t.cancelAsk}</span>
                 <button
                   onClick={onCancelPlan}
                   disabled={cancelLoading}
                   className="text-rose-600 hover:text-rose-700 font-semibold disabled:opacity-50"
                 >
-                  {cancelLoading ? 'Cancelling…' : 'Yes, cancel'}
+                  {cancelLoading ? t.cancelBusy : t.cancelYes}
                 </button>
                 <button
                   onClick={() => setConfirmingCancel(false)}
                   disabled={cancelLoading}
                   className="text-lexis-ink/65 hover:text-lexis-ink"
                 >
-                  Never mind
+                  {t.cancelNo}
                 </button>
               </span>
             ) : (
@@ -136,23 +140,34 @@ export default function WelcomeStage({
                 onClick={() => setConfirmingCancel(true)}
                 className="block text-xs text-lexis-ink/65 hover:text-rose-600 underline underline-offset-2"
               >
-                Cancel plan
+                {t.cancelPlan}
               </button>
             )
           )}
           {cancelAtPeriodEnd && (
             <span className="block text-xs text-lexis-ink/70">
-              Won't renew{cancelPeriodEnd ? ` (access until ${formatPeriodEnd(cancelPeriodEnd)})` : ''}
+              {t.wontRenew(formatPeriodEnd(cancelPeriodEnd, t.dateLocale))}
             </span>
           )}
           {cancelError && (
-            <span className="block text-xs text-rose-600" role="alert">{cancelError}</span>
+            <span className="block text-xs text-rose-600" role="alert">{t.cancelFailed}</span>
           )}
 
-          <button onClick={onViewHistory} className="p-2 text-lexis-ink/65 hover:text-lexis-ink transition-colors" title="Practice history">
+        </div>
+        <div className="flex items-center flex-shrink-0">
+          {/* The interface language, not the learning one: that is the pill
+              in the middle of the page. See lib/uiLang.js. */}
+          <button
+            onClick={onSwitchLang}
+            aria-label={t.switchLangLabel}
+            className="p-2 text-xs text-lexis-ink/70 hover:text-lexis-ink transition-colors"
+          >
+            {t.switchLang}
+          </button>
+          <button onClick={onViewHistory} className="p-2 text-lexis-ink/65 hover:text-lexis-ink transition-colors" title={t.historyTitle} aria-label={t.historyTitle}>
             <History className="w-4 h-4" aria-hidden="true" />
           </button>
-          <button onClick={onSignOut} className="p-2 text-lexis-ink/65 hover:text-lexis-ink transition-colors" title="Sign out">
+          <button onClick={onSignOut} className="p-2 text-lexis-ink/65 hover:text-lexis-ink transition-colors" title={t.signOut} aria-label={t.signOut}>
             <LogOut className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
@@ -177,31 +192,32 @@ export default function WelcomeStage({
         {justPaid && (
           hasLiveAccess(profile) ? (
             <div className="mb-6 px-4 py-3 bg-teal-600/10 border border-teal-600/30 rounded-2xl text-teal-700 text-xs">
-              Payment confirmed. Your pass is now active. Thank you!
-              {justSponsored && ' Thank you for adding a LEXIS Community sponsorship, it means a lot.'}
+              {t.paid}
+              {justSponsored && ` ${t.paidSponsor}`}
             </div>
           ) : (
             <div className="mb-6 px-4 py-3 bg-lexis-action/10 border border-lexis-action/30 rounded-2xl text-lexis-action-dark text-xs">
-              Thanks — we're waiting for your bank to confirm the payment.
-              This is usually only a few seconds. Refresh this page and your
-              pass will appear; you won't be charged twice.
+              {t.paidPending}
             </div>
           )
         )}
 
-        {upgradeRequired && (
+        {limit && (
           <div className="mb-6 w-full max-w-sm p-4 bg-lexis-action/10 border border-lexis-action/30 rounded-2xl flex flex-col items-center gap-3 text-center">
-            <div className="flex items-center gap-2 text-lexis-action-dark text-xs">
-              <AlertCircle className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-              <span>{upgradeMessage || 'Free trial limit reached. Upgrade your pass to continue practicing.'}</span>
+            <div className="flex items-center gap-2 text-lexis-ink text-sm">
+              <AlertCircle className="w-5 h-5 flex-shrink-0 text-lexis-action-dark" aria-hidden="true" />
+              <span>{t.limits[limit.kind](limit.minutes)}</span>
             </div>
-            {/* No pricing CTA on a fair-use stop: this person already pays,
-                and the only thing that resolves it is their next billing
-                period starting, not a purchase. */}
-            {!upgradeIsFairUse && (
+            {/* Every stop gets the button except the pre-Sept-2026 recurring
+                plan, whose minutes really do reset. A pass out of minutes
+                used to be excluded too, from the subscription days, so the
+                message said "buy another one" with nowhere to tap. A new
+                pass clears period_seconds_used (redeem_pass), so buying is
+                exactly what fixes it. */}
+            {limit.kind !== 'plan_minutes' && (
               <button onClick={onViewPricing} className="px-4 py-1.5 bg-lexis-action text-lexis-navy font-bold text-xs rounded-xl flex items-center gap-1.5">
                 <CreditCard className="w-4 h-4" aria-hidden="true" />
-                <span>View Pricing</span>
+                <span>{t.seePasses}</span>
               </button>
             )}
           </div>
@@ -216,8 +232,8 @@ export default function WelcomeStage({
         {sessionError && (
           <div className="mb-6 w-full max-w-sm p-4 bg-rose-50 border border-rose-200 rounded-2xl flex items-start gap-3 text-left">
             <AlertCircle className="w-5 h-5 flex-shrink-0 text-rose-500 mt-0.5" aria-hidden="true" />
-            <p className="flex-1 text-xs text-rose-700">{sessionError}</p>
-            <button onClick={onDismissSessionError} className="text-rose-400 hover:text-rose-600 flex-shrink-0" title="Dismiss">
+            <p className="flex-1 text-xs text-rose-700">{t.errors[sessionError]}</p>
+            <button onClick={onDismissSessionError} className="text-rose-400 hover:text-rose-600 flex-shrink-0" title={t.dismiss} aria-label={t.dismiss}>
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
@@ -264,24 +280,24 @@ export default function WelcomeStage({
               className="md:hidden mb-6 w-24 h-24 rounded-full object-cover object-top border border-lexis-ink/10 lexis-lift-soft"
             />
         <h1 className="font-display font-semibold text-4xl md:text-5xl leading-tight text-balance max-w-lg">
-          Ready to talk {targetLanguage === 'th' ? 'Thai' : 'English'}?
+          {t.readyTitle[targetLanguage === 'th' ? 'th' : 'en']}
         </h1>
         <p className="mt-4 text-base text-lexis-ink/75 max-w-sm">
-          She's listening whenever you are. Pick a language and start talking.
+          {t.readySub}
         </p>
 
         <div className="mt-8 inline-flex items-center bg-white border border-lexis-ink/10 rounded-full p-1 text-sm shadow-sm">
           <button
             onClick={() => onSelectLanguage('en')}
-            className={`px-4 py-2 rounded-full font-semibold transition-colors ${targetLanguage === 'en' ? 'bg-teal-700 text-white' : 'text-lexis-ink/70 hover:text-lexis-ink'}`}
+            className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap transition-colors ${targetLanguage === 'en' ? 'bg-teal-700 text-white' : 'text-lexis-ink/70 hover:text-lexis-ink'}`}
           >
-            Learn English
+            {t.learnEnglish}
           </button>
           <button
             onClick={() => onSelectLanguage('th')}
-            className={`px-4 py-2 rounded-full font-semibold transition-colors ${targetLanguage === 'th' ? 'bg-teal-700 text-white' : 'text-lexis-ink/70 hover:text-lexis-ink'}`}
+            className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap transition-colors ${targetLanguage === 'th' ? 'bg-teal-700 text-white' : 'text-lexis-ink/70 hover:text-lexis-ink'}`}
           >
-            เรียนภาษาไทย
+            {t.learnThai}
           </button>
         </div>
 
@@ -290,7 +306,7 @@ export default function WelcomeStage({
           className="mt-10 px-10 py-4 bg-lexis-action hover:bg-lexis-action-dark text-lexis-navy font-display font-semibold text-lg rounded-2xl lexis-lift transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-3"
         >
           <Mic className="w-5 h-5" aria-hidden="true" />
-          <span>Start Talking</span>
+          <span>{t.start}</span>
         </button>
 
             {/* One quiet line rather than a row of stat cards. It answers
@@ -299,13 +315,13 @@ export default function WelcomeStage({
                 onViewHistory was previously reachable only from a 16px
                 unlabelled icon in the header. */}
             <p className="mt-6 text-xs text-lexis-ink/65 flex flex-wrap items-center justify-center md:justify-start gap-x-2 gap-y-1">
-              <span>No booking. Start and stop whenever you like.</span>
+              <span>{t.noBooking}</span>
               <span aria-hidden="true">·</span>
               <button
                 onClick={onViewHistory}
                 className="underline underline-offset-2 hover:text-lexis-ink transition-colors"
               >
-                Past sessions
+                {t.pastSessions}
               </button>
             </p>
           </div>
@@ -340,7 +356,7 @@ export default function WelcomeStage({
                 height="400"
                 loading="eager"
                 decoding="async"
-                alt="LEXIS, the voice tutor you practise with"
+                alt="LEXIS"
                 className="relative w-[280px] lg:w-[320px] h-[350px] lg:h-[400px] object-cover object-top rounded-3xl border border-lexis-ink/10 lexis-lift"
               />
             </picture>
@@ -349,7 +365,7 @@ export default function WelcomeStage({
       </div>
 
       <footer className="w-full max-w-4xl mx-auto px-6 py-6 text-xs text-lexis-ink/65 text-center">
-        © 2026 LEXIS · Your audio is never saved on our servers, and we store no transcripts
+        © 2026 LEXIS · {t.privacy}
       </footer>
     </div>
   );
