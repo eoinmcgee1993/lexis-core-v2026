@@ -140,7 +140,7 @@ for (const key of keys) {
   // Cards: intro (her topic), one per English line, then the amber call to action.
   const cards = [];
   cards.push([0, `<div class=h>${br(esc(R.head))}</div>`]);
-  R.q.forEach(([t, label, text, th]) => cards.push([t + LEAD - 0.15, `<div class=lab>${esc(label)}</div><div class=en>“${esc(text)}”</div>${th ? `<div class=th>${esc(th)}</div>` : ''}`]));
+  R.q.forEach(([t, label, text, th]) => cards.push([t + LEAD - 0.15, `<div class=lab>${esc(label)}</div><div class="en${text.length > 30 ? ' long' : ''}">“${esc(text)}”</div>${th ? `<div class=th>${esc(th)}</div>` : ''}`]));
   cards.push([R.cta + LEAD, `<div class=cta><b>ทดลองฟรี ${TRIAL.minutes} นาที</b><span>ไม่ต้องผูกบัตร</span></div><div class=url>learnwithlexis.com</div>`]);
 
   const css = `
@@ -156,7 +156,7 @@ body{font-family:'IBM Plex Sans Thai',sans-serif;color:#fff;position:relative}
 #top .dot{width:16px;height:16px;border-radius:50%;background:#ff5a4f}
 #top .time{font-variant-numeric:tabular-nums;color:#94a3b8}
 #top img{width:110px;height:110px}
-#card{position:absolute;left:150px;top:200px;width:780px;height:880px;border-radius:56px;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 3px rgba(20,184,166,.65)}
+#card{position:absolute;left:150px;top:200px;width:780px;height:840px;border-radius:56px;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 3px rgba(20,184,166,.65)}
 /* The studio portrait has a third of the frame empty above her head, so the
    card crops in on the face; the slow push in render() starts from here. */
 #card video{width:100%;height:100%;object-fit:cover;object-position:50% 60%;transform-origin:50% 42%}
@@ -165,13 +165,14 @@ body{font-family:'IBM Plex Sans Thai',sans-serif;color:#fff;position:relative}
 #name small{display:block;font-size:26px;font-weight:400;color:#e2e8f0;margin-top:2px}
 #wave{position:absolute;left:46px;right:46px;bottom:52px;height:80px;z-index:2;display:flex;align-items:center;gap:7px}
 #wave i{flex:1;background:#14B8A6;border-radius:6px;min-height:6px}
-#cap{position:absolute;left:60px;right:60px;top:1105px;text-align:center;min-height:130px}
+#cap{position:absolute;left:60px;right:60px;top:1062px;text-align:center;min-height:130px}
 #cap span{display:inline-block;background:#fff;color:#1E293B;font-size:44px;font-weight:600;line-height:1.35;padding:12px 28px;border-radius:18px}
-.fact{position:absolute;left:70px;right:70px;top:1288px;opacity:0}
+.fact{position:absolute;left:70px;right:70px;top:1242px;opacity:0}
 .lab{font-size:30px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#2DD4BF;margin-bottom:12px}
 .h{font-weight:600;font-size:76px;line-height:1.15;color:#fff}
 .en{font-family:Fraunces,serif;font-weight:600;font-size:64px;line-height:1.18;color:#fff}
-.th{margin-top:16px;font-size:42px;line-height:1.3;color:#cbd5e1}
+.en.long{font-size:58px}
+.th{margin-top:12px;font-size:42px;line-height:1.3;color:#cbd5e1}
 .cta{display:inline-flex;flex-direction:column;gap:2px;background:#FF9E00;color:#050B14;border-radius:28px;padding:22px 44px}
 .cta b{font-size:64px;font-weight:600;line-height:1.15}.cta span{font-size:40px;font-weight:600}
 .url{margin-top:10px;font-size:38px;font-weight:600;color:#94a3b8}
@@ -228,6 +229,11 @@ window.seek = (t) => new Promise((res) => {
   await pg.goto(pathToFileURL(join(tmp, 'page.html')).href, { waitUntil: 'load' });
   await pg.evaluate(() => document.fonts.ready);
   await pg.waitForFunction(() => document.getElementById('face').readyState >= 2);
+  // The y=1520 rule above, enforced. The Thai meanings pushed the two-line
+  // cards past it once without anyone noticing (Codex, PR #176).
+  const low = await pg.evaluate(() => Math.max(...[...document.querySelectorAll('.fact')].map((e) => e.offsetTop + e.offsetHeight)));
+  if (low > 1520) throw new Error(`${key}: a card ends at y=${low}, under TikTok's buttons (limit 1520)`);
+  console.log(key, 'lowest card edge', low);
   if (previewTimes) {
     const out = process.env.OUT_DIR || join(dir, 'preview');
     mkdirSync(out, { recursive: true });
