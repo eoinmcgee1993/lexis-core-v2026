@@ -67,6 +67,9 @@ check('and carries the number of minutes', Number.isInteger(r.minutes) && r.minu
 r = await refuse({ ...usedUp, stripe_subscription_id: 'sub_legacy' });
 check('an old recurring plan is not told to buy again', r.status === 403 && r.reason === 'plan_minutes' && !/buy/i.test(r.message), JSON.stringify(r));
 
+r = await refuse({ ...usedUp, stripe_subscription_id: 'sub_legacy', access_expires_at: new Date(Date.now() - DAY).toISOString() });
+check('nor is one who also bought a pass that has run out', r.status === 403 && r.reason === 'plan_minutes', JSON.stringify(r));
+
 r = await refuse({ seconds_used: 10 });
 check('a trial with time left is not refused', r.status === 200, JSON.stringify(r));
 

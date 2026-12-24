@@ -116,7 +116,7 @@ function micErrorKey(err) {
 // Vercel projects deploying, when an older API is still answering.
 function limitFrom(err, profile) {
   if (err.error === 'FAIR_USE_REACHED') {
-    return { kind: err.reason || (profile?.access_expires_at ? 'pass_minutes' : 'plan_minutes'), minutes: err.minutes };
+    return { kind: err.reason || (profile?.stripe_subscription_id ? 'plan_minutes' : 'pass_minutes'), minutes: err.minutes };
   }
   return { kind: err.reason || (['free_trial', 'expired'].includes(profile?.subscription_status) ? 'trial' : 'pass_ended') };
 }
