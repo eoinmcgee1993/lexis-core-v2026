@@ -1,7 +1,7 @@
 // frontend/src/brand/lexisMark.js
 //
-// THE LEXIS mark, as data. Current mark: "L + ล" (19 Dec 2026, section at
-// the bottom of this comment). Before it, from 23 Sep 2026: direction B, "L,
+// THE LEXIS mark, as data. Current mark: "the looped L" (25 Dec 2026, last
+// section of this comment). Before it, 19-25 Dec 2026: "L + ล". Before it, from 23 Sep 2026: direction B, "L,
 // speaking" — a geometric L with two sound waves leaving it. The owner
 // chose it from four rendered directions (tile icon, home-screen and
 // favicon sizes, light and dark lockups); the case for it was that it is
@@ -88,51 +88,78 @@
 //
 // The L-and-waves mark above is retired, not lost: its numbers are in this
 // file's git history (e.g. commit af84933).
+//
+// 25 DEC 2026: THE LOOPED L
+//
+// The owner called L + ล "very boring" and generic. Looking at it fresh, it
+// also had a real fault: beside an English L, the ล reads as a Latin "a",
+// so anyone new saw "La". Three ideas were drawn (an L wearing the Thai
+// tone mark ไม้โท; an L written the Thai way; เล็กซิส in brush lettering) and
+// the owner left the choice to us:
+//
+//   - PICKED: one English L, written the way a Thai letter is. Most Thai
+//     consonants start with a small loop (หัว, the "head"), so this L does,
+//     and the foot lifts at the end like a smile. Both languages are in one
+//     letter instead of two standing side by side, and it is our own
+//     drawing, not a letter from a font.
+//   - Rejected: the tone mark, because no Thai reader has ever seen one on
+//     a Latin letter and it may read as a mistake; the brush lettering,
+//     because it is illegible at 16px and it is a stock font.
+//   - Five versions of the foot were compared at 190, 60, 32 and 16px. The
+//     rounder ones read as a hook or an "e"; a dead-flat foot lost the
+//     smile. This one keeps a flat run, then lifts.
+//
+// Teal tile, not ink: the ink tile vanished on the site's own ink header
+// and needed a ring there. Amber stays the one "do something" colour.
+//
+// One stroke, one colour: a second colour for the loop was tried on dark
+// and split the letter into a dot and a hook. Ink spans x 21-80, y 14.5-85.
+//
+// The L + ล outlines (cut from Fraunces and IBM Plex Sans Thai) and the
+// script that cut them are in git history, last at commit 3499c07.
 
 export const MARK_COLORS = {
-  tile: '#1E293B',   // lexis-ink
-  latin: '#FAFAF7',  // lexis-canvas
-  thai: '#2DD4BF',   // teal-400: teal-600 (#0D9488) is too dark on ink
-  // No tile: the letters alone. On dark keeps the tile's pair; on light
-  // the L goes ink and the ล the site's own teal-600.
-  glyphOnDark: { latin: '#FAFAF7', thai: '#2DD4BF' },
-  glyphOnLight: { latin: '#1E293B', thai: '#0D9488' }
+  tile: '#0D9488',        // teal-600, the site's own
+  line: '#FAFAF7',        // lexis-canvas
+  glyphOnDark: '#FAFAF7', // no tile, on dark surfaces
+  glyphOnLight: '#0D9488' // no tile, on light surfaces
 };
 
 export const MARK_GEOMETRY = {
   viewBox: '0 0 100 100',
   tileRadius: 24,
-  latin: 'M31.3 29.8 29.3 30.2Q28.5 30.4 28.1 30.8Q27.8 31.2 27.8 31.9V67.2Q27.8 68.3 28.4 68.8Q29.1 69.3 30.4 69.3H35.8Q37.6 69.3 38.9 68.8Q40.2 68.2 41.3 66.9Q42.4 65.6 43.5 63.2L45.7 58.4Q46 57.8 46.5 57.5Q46.9 57.3 47.5 57.5Q48.2 57.6 48.5 58.1Q48.7 58.5 48.5 59.3L45.6 71.1Q45.3 72.2 44.9 72.7Q44.4 73.1 43.6 73.1Q43 73.1 42.4 72.9Q41.8 72.6 41 72.3Q40.3 72 39.1 72H15Q14.2 72 13.8 71.7Q13.4 71.3 13.4 70.8Q13.4 69.7 14.5 69.4L16.5 69Q17.3 68.8 17.7 68.4Q18 68 18 67.3V31.9Q18 31.2 17.7 30.8Q17.3 30.4 16.5 30.2L14.5 29.8Q13.4 29.5 13.4 28.4Q13.4 27.9 13.8 27.5Q14.2 27.2 15 27.2H30.8Q31.6 27.2 32 27.5Q32.4 27.9 32.4 28.4Q32.4 29.5 31.3 29.8Z',
-  thai: 'M66.8 72.6Q61.9 72.6 59 70.2Q56.1 67.9 56.1 62.9Q56.1 58.2 58.9 55.7Q61.7 53.2 66.8 53.2H76.8V51Q76.8 47.8 75.1 46.1Q73.4 44.3 69.6 44.3Q66 44.3 63.9 45.9Q61.7 47.4 60.3 49.4L55.5 45.2Q56.5 43.6 57.9 42.3Q59.2 41 61 40.1Q62.7 39.2 65 38.7Q67.2 38.2 70.1 38.2Q77.2 38.2 80.9 41.4Q84.5 44.6 84.5 50.7V72H76.8V58.1H69.3Q64 58.1 64 62.4V63.5Q64 65.6 65.2 66.8Q66.4 68 68.5 68Q69.5 68 70.2 67.9L70.7 72.2Q70.2 72.4 69 72.5Q67.7 72.6 66.8 72.6Z'
+  strokeWidth: 11,
+  // Stem down, round the corner, flat run, lift.
+  stroke: 'M26.5 31.5V69.5Q26.5 79.5 36.5 79.5H60.5Q71.5 79.5 74.5 68.5',
+  // The head: its left edge runs down the stem's centre line.
+  loop: { cx: 38, cy: 31.5, r: 11.5 }
 };
 
-// Inner SVG markup for the two letters, no outer <svg>. Both are solid
-// fills, so one-colour reproduction is just passing the same colour twice.
-export function markGlyphMarkup({ latin = MARK_COLORS.latin, thai = MARK_COLORS.thai } = {}) {
-  const g = MARK_GEOMETRY;
-  return `<path d="${g.latin}" fill="${latin}"/><path d="${g.thai}" fill="${thai}"/>`;
+// Inner SVG markup for the letter, no outer <svg>. One colour.
+export function markGlyphMarkup({ color = MARK_COLORS.line } = {}) {
+  const { stroke, strokeWidth, loop } = MARK_GEOMETRY;
+  return `<g fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"><path d="${stroke}"/><circle cx="${loop.cx}" cy="${loop.cy}" r="${loop.r}"/></g>`;
 }
 
 // A complete, standalone SVG document string. Used by the Node generators
 // (favicon, PWA icons, brand kit) and by the social templates.
 //
-//   variant 'tile'      rounded ink tile, cream L, teal ล (default)
+//   variant 'tile'      rounded teal tile, cream letter (default)
 //   variant 'square'    same, full-bleed square: for OS-masked icons
 //                       (maskable PWA, apple-touch), where the platform
 //                       applies its own corner shape; `scale` shrinks the
-//                       letters into the platform's safe zone
-//   variant 'glyph'     no tile: the letters alone. Defaults to the
-//                       on-dark colours; callers pass glyphOnLight
-//   tile                override the tile colour
-export function markSvg({ variant = 'tile', size, scale = 1, latin, thai, tile, label } = {}) {
+//                       letter into the platform's safe zone
+//   variant 'glyph'     no tile: the letter alone. Defaults to the
+//                       on-dark colour; callers pass glyphOnLight
+//   color, tile         override the letter's or the tile's colour
+export function markSvg({ variant = 'tile', size, scale = 1, color, tile, label } = {}) {
   const dims = size ? ` width="${size}" height="${size}"` : '';
   const a11y = label ? ` role="img" aria-label="${label}"` : '';
   const fill = tile || MARK_COLORS.tile;
   let bg = '';
   if (variant === 'tile') bg = `<rect width="100" height="100" rx="${MARK_GEOMETRY.tileRadius}" fill="${fill}"/>`;
   if (variant === 'square') bg = `<rect width="100" height="100" fill="${fill}"/>`;
-  const defaults = variant === 'glyph' ? MARK_COLORS.glyphOnDark : MARK_COLORS;
-  const glyph = markGlyphMarkup({ latin: latin ?? defaults.latin, thai: thai ?? defaults.thai });
+  const glyph = markGlyphMarkup({ color: color ?? (variant === 'glyph' ? MARK_COLORS.glyphOnDark : MARK_COLORS.line) });
   const body = scale === 1 ? glyph : `<g transform="translate(50 50) scale(${scale}) translate(-50 -50)">${glyph}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MARK_GEOMETRY.viewBox}"${dims}${a11y}>${bg}${body}</svg>`;
 }

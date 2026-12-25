@@ -36,8 +36,7 @@ export default function SiteHeader({ lang = 'en', navigateTo, altPath = null, sh
     <div className="bg-lexis-ink text-white">
       <header className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-2">
         <AppLink to={home} navigateTo={navigateTo} aria-label={t.home} className="flex items-center gap-2 sm:gap-3 min-w-0 min-h-[44px]">
-          {/* The ink tile on an ink ground: a hairline ring keeps its edge. */}
-          <LexisMark className="w-10 h-10 flex-shrink-0 rounded-[24%] ring-1 ring-white/20" />
+          <LexisMark className="w-10 h-10 flex-shrink-0" />
           <span className="text-lg sm:text-xl font-display font-semibold whitespace-nowrap">LEXIS</span>
         </AppLink>
         <nav className="flex items-center gap-1 sm:gap-5 flex-shrink-0 text-xs sm:text-sm">

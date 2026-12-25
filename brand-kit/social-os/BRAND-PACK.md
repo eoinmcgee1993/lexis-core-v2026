@@ -79,7 +79,8 @@ header, `scripts/check-copy.mjs`. The checker enforces most of these; run it.
 - No brand names in **paid** ads (7-Eleven, Grab): organic only.
 - Synthetic-media flags stay on for every post (`isAigc`, `isAiGenerated`,
   `isAiGeneratedContent`), per `brand-kit/schedule/README.md`.
-- Never use LEXIS's face as a brand profile photo (brand-kit README §0).
+- Profile photo: `avatars/lexis-profile-photo.jpg` only. Its LEXIS banner
+  stays on, and the bio describes the app (brand-kit README §0).
 
 ## 6. Past examples to learn from
 

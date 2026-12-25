@@ -165,7 +165,7 @@ export default function InstallPrompt({ path = '/' }) {
       className="fixed inset-x-0 bottom-0 z-50 border-t border-lexis-ink/10 bg-lexis-canvas/95 backdrop-blur px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(30,41,59,0.08)]"
     >
       <div className="mx-auto max-w-6xl flex items-start gap-3">
-        {/* Her face, not the logo (owner, 19 Dec 2026: the mark is L + ล,
+        {/* Her face, not the logo (owner, 19 Dec 2026: the mark is a letter,
             her face goes where she is the one talking). Decorative: the
             title already names LEXIS. Crop made by generate_app_icons.mjs. */}
         <img

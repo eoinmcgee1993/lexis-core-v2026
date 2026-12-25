@@ -8,7 +8,7 @@
 // Regenerates the ENTIRE brand kit in brand-kit/ from sources that
 // already exist in this repo:
 //
-//   - src/brand/lexisMark.js      the one real brand mark ("L, speaking", 23 Sep 2026)
+//   - src/brand/lexisMark.js      the one real brand mark (looped L, 25 Dec 2026)
 //   - public/avatar/lexis-tutor-photo.jpg   the one real depiction of LEXIS
 //   - public/fonts/fraunces-600-var.woff2       the real display face (variable, optical size live)
 //   - public/fonts/ibm-plex-sans-thai-*.woff2   the real Thai face
@@ -117,14 +117,11 @@ body{background:${bg};display:flex;align-items:center;justify-content:center;
 </style></head><body>${body}</body></html>`;
 }
 
-// Inline mark for use inside rendered HTML. The 23 Sep mark is a
-// fixed-colour tile, so the old fill/badge arguments are gone.
-// `dark` adds a hairline edge so the navy tile does not vanish on a dark
-// surface — same treatment, same reason, as generate_brand_kit_social.mjs.
-function inlineMark(size, dark = false) {
-  const svg = markSvg({ variant: 'tile', size }).replace('<svg ', '<svg class="mark" ');
-  if (!dark) return svg;
-  return `<div style="border-radius:${Math.round(size * 0.23)}px;box-shadow:0 0 0 ${Math.max(1, Math.round(size / 34))}px rgba(255,255,255,.28)">${svg}</div>`;
+// Inline mark for use inside rendered HTML. The mark is a fixed-colour
+// tile. The teal tile (25 Dec 2026) holds its edge on dark surfaces by
+// itself, so the hairline the old ink tile needed there is gone.
+function inlineMark(size) {
+  return markSvg({ variant: 'tile', size }).replace('<svg ', '<svg class="mark" ');
 }
 
 let browser;
@@ -163,7 +160,7 @@ async function main() {
   // Horizontal lockup: mark + wordmark.
   const hLockup = (color) => `
     <div style="display:flex;align-items:center;gap:44px">
-      ${inlineMark(180, color === '#FFFFFF')}
+      ${inlineMark(180)}
       <div class="display" style="font-size:190px;color:${color};line-height:1">LEXIS</div>
     </div>`;
   await shot('wordmark/lexis-lockup-horizontal-light.png', {
@@ -176,7 +173,7 @@ async function main() {
   // Stacked lockup with the verified one-line pitch.
   const vLockup = (color, sub) => `
     <div style="display:flex;flex-direction:column;align-items:center;gap:34px;text-align:center">
-      ${inlineMark(200, color === '#FFFFFF')}
+      ${inlineMark(200)}
       <div class="display" style="font-size:170px;color:${color};line-height:1">LEXIS</div>
       <div style="font-size:40px;color:${color};opacity:.62;letter-spacing:.01em">${sub}</div>
     </div>`;
