@@ -77,7 +77,14 @@ worth deciding deliberately rather than by default:
   was made about the website. It was not a decision about social profile
   photos, and it does not automatically extend to them.
 
-**The safe default, and my recommendation:** use the mark
+**Decided 25 Dec 2026 (owner):** her photo is the profile picture, as
+`avatars/lexis-profile-photo.jpg`, because the logo alone was too dull to
+stop anyone scrolling. Two things come with that choice and are not
+optional: the LEXIS banner stays on the picture, and the bio describes the
+app and never speaks as though someone in the photo runs the account. Synthetic-media labels
+stay on for every post. If a platform objects, fall back to the mark.
+
+**The original, safer default:** use the mark
 (`avatars/lexis-mark-avatar-*`) as the profile photo for the brand
 account, and use LEXIS's face inside the content, where the surrounding
 post makes it obvious she is the product's tutor persona rather than a
@@ -89,18 +96,21 @@ refusal.
 
 ## 1. Logo
 
-The mark is **"L + ล"**: an English L in cream beside a Thai ล (lo ling,
-the Thai L) in teal, on an ink tile (19 Dec 2026). It says what LEXIS
-sells, English and Thai, in two letters, and stays legible at 16px. It's
+The mark is **the looped L**: one English L written the way a Thai letter
+is, starting with a small loop, its foot lifting at the end like a smile,
+in cream on a teal tile (25 Dec 2026). It puts both languages in one
+letter and stays legible at 16px. It's
 the favicon, the installed-app icon, the header badge on every page, and
 every avatar and lockup in this kit.
 
 LEXIS's **face is not the mark.** Her portrait goes wherever she is the
 one talking (the landing-page hero, the install bar, on-camera reels);
-the letters are the logo. The owner chose that split after seeing the
+the letter is the logo. The owner chose that split after seeing the
 two combined in one icon, where the face shrank to a dot.
 
-Before this, from 23 Sep 2026, the mark was "L, speaking": a navy L with
+From 19 to 25 Dec 2026 the mark was "L + ล", the two letters side by side
+on ink. The owner found it boring, and the ล read as a Latin "a" ("La").
+Before that, from 23 Sep 2026, it was "L, speaking": a navy L with
 two sound waves on an amber tile. The owner found the amber off the
 site's cream / ink / teal theme. It replaced a five-bar waveform (the
 stock "audio" icon of every voice app). Reasons for each change are in
@@ -117,11 +127,11 @@ Real, editable SVG, plus PNG exports.
 
 | File | Use |
 |---|---|
-| `lexis-mark.svg` | The tile: ink, cream L, teal ล. The primary form — favicon, app icon, headers. |
+| `lexis-mark.svg` | The tile: teal, cream letter. The primary form — favicon, app icon, headers. |
 | `lexis-mark-square.svg` | Same, full-bleed square. For platforms that apply their own corner mask. |
-| `lexis-mark-glyph-light.svg` | No tile: ink L, teal ล, transparent. On cream/white surfaces. |
-| `lexis-mark-glyph-dark.svg` | No tile: cream L, bright teal ล, transparent. On navy or dark photography. |
-| `lexis-mark-mono-ink.svg` / `lexis-mark-mono-white.svg` | Both letters in one colour. Print, embroidery, stamps — anywhere colour is unavailable. |
+| `lexis-mark-glyph-light.svg` | No tile: teal letter, transparent. On cream/white surfaces. |
+| `lexis-mark-glyph-dark.svg` | No tile: cream letter, transparent. On navy or dark photography. |
+| `lexis-mark-mono-ink.svg` / `lexis-mark-mono-white.svg` | One flat colour. Print, embroidery, stamps — anywhere colour is unavailable. |
 | `lexis-mark-{1024,512,256,192,180,128,64,32}.png` | Raster tile at every size a platform asks for. 180 is Apple touch icon, 192/512 are PWA. |
 | `lexis-mark-{square,glyph-light,glyph-dark,mono-ink,mono-white}-1024.png` | Raster of each other variant, transparent background. |
 
@@ -153,7 +163,8 @@ centred for that crop.
 
 | File | What it is |
 |---|---|
-| `lexis-mark-avatar-{1024,512,400,180,128}.png` | The mark, full-bleed navy, glyph inset so a circular crop never clips a wave. **The recommended profile photo, see §0.** |
+| `lexis-mark-avatar-{1024,512,400,180,128}.png` | The mark, full-bleed teal, letter inset so a circular crop never clips it. The fallback profile photo, see §0. |
+| `lexis-profile-photo.jpg` | **The profile photo for every LEXIS account** (25 Dec 2026, see §0): her portrait on cream over a teal LEXIS banner. Built by `build_profile_photo.py`. |
 | `lexis-photo-circle-{1024,512,400,180,128}.png` | LEXIS's portrait, circular, transparent corners. |
 | `lexis-photo-navy-{1024,512,400}.png` | Same portrait on a navy square, for anywhere shown square rather than circular. |
 | `lexis-photo-ring-{1024,512,400}.png` | Same portrait with the teal ring the live conversation screen uses. The most on-brand of the three. |

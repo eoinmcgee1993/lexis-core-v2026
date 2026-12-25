@@ -1,7 +1,7 @@
 // frontend/src/components/LexisMark.jsx
 //
-// LEXIS's brand mark: an English L beside a Thai ล on an ink tile (19 Dec
-// 2026; before that the amber "L, speaking" tile, history below). Geometry and colours live in src/brand/lexisMark.js,
+// LEXIS's brand mark: an English L written the Thai way, starting with a
+// loop, on a teal tile (25 Dec 2026; history below). Geometry and colours live in src/brand/lexisMark.js,
 // which public/favicon.svg, the PWA icons and every brand-kit generator are
 // built from too — this component only turns that data into JSX.
 //
@@ -29,6 +29,9 @@
 //                   directions they chose "both": the letters as the mark,
 //                   LEXIS's face wherever she is the one talking (hero,
 //                   install bar), never as the icon. Reasons in lexisMark.js.
+//   25 Dec 2026     the looped L on teal. The owner found L + ล boring and
+//                   generic, and the ล read as a Latin "a" ("La"). Reasons
+//                   and the two rejected ideas are in lexisMark.js.
 //
 // WHY THE COMPONENT NOW DRAWS ITS OWN TILE
 //
@@ -39,7 +42,7 @@
 // the tile is drawn here and the call sites just size it. One copy of the
 // badge instead of nine.
 //
-// variant="glyph" drops the tile: cream L and teal ล, for dark surfaces.
+// variant="glyph" drops the tile: the cream letter alone, for dark surfaces.
 //
 // ACCESSIBILITY
 //
@@ -51,7 +54,7 @@ import { MARK_COLORS, MARK_GEOMETRY } from '../brand/lexisMark.js';
 export default function LexisMark({ className, label, variant = 'tile' }) {
   const decorative = !label;
   const g = MARK_GEOMETRY;
-  const colors = variant === 'glyph' ? MARK_COLORS.glyphOnDark : MARK_COLORS;
+  const color = variant === 'glyph' ? MARK_COLORS.glyphOnDark : MARK_COLORS.line;
   return (
     <svg
       viewBox={g.viewBox}
@@ -61,8 +64,10 @@ export default function LexisMark({ className, label, variant = 'tile' }) {
         : { role: 'img', 'aria-label': label })}
     >
       {variant === 'tile' && <rect width="100" height="100" rx={g.tileRadius} fill={MARK_COLORS.tile} />}
-      <path d={g.latin} fill={colors.latin} />
-      <path d={g.thai} fill={colors.thai} />
+      <g fill="none" stroke={color} strokeWidth={g.strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <path d={g.stroke} />
+        <circle {...g.loop} />
+      </g>
     </svg>
   );
 }

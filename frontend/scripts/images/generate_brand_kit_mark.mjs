@@ -12,23 +12,22 @@
 // Rendered through playwright-core + the preinstalled Chromium, no sharp, so
 // it runs on a bare checkout. Never run `playwright install`.
 //
-// THE SET (23 Sep 2026, direction B "L, speaking")
+// THE SET (looped L, 25 Dec 2026)
 //
-//   lexis-mark.svg               the tile: amber gradient, navy L, white waves. The
-//                                primary form — favicon, app icon, headers.
+//   lexis-mark.svg               teal tile, cream letter. The primary form:
+//                                favicon, app icon, headers.
 //   lexis-mark-square.svg        same, full-bleed. For platforms that apply
 //                                their own corner mask.
-//   lexis-mark-glyph-light.svg   no tile, navy L + amber waves. On cream or
-//                                white, where a tile would be one box too many.
-//   lexis-mark-glyph-dark.svg    no tile, amber L + white waves. On navy or
-//                                dark photography.
-//   lexis-mark-mono-{ink,white}.svg  one colour, outer wave solid rather than
-//                                tinted — print, embroidery, stamps.
+//   lexis-mark-glyph-light.svg   no tile, teal letter. On cream or white,
+//                                where a tile would be one box too many.
+//   lexis-mark-glyph-dark.svg    no tile, cream letter. On navy or dark
+//                                photography.
+//   lexis-mark-mono-{ink,white}.svg  one flat colour: print, embroidery,
+//                                stamps.
 //   lexis-mark-{32..1024}.png    the tile at every size a platform asks for.
 //   lexis-mark-<variant>-1024.png  raster of each other variant.
 //   avatars/lexis-mark-avatar-*  full-bleed square with the glyph at 0.8, so
-//                                a circular profile crop never clips the
-//                                outer wave.
+//                                a circular profile crop never clips it.
 //
 // Files from the retired waveform set (lexis-mark-badge*, -teal, -black,
 // -white) are deleted, not left beside the new ones: a kit handed to a
@@ -50,10 +49,10 @@ const label = 'LEXIS';
 const svgs = {
   'logo/lexis-mark.svg': markSvg({ variant: 'tile', label }),
   'logo/lexis-mark-square.svg': markSvg({ variant: 'square', label }),
-  'logo/lexis-mark-glyph-light.svg': markSvg({ variant: 'glyph', ...MARK_COLORS.glyphOnLight, label }),
+  'logo/lexis-mark-glyph-light.svg': markSvg({ variant: 'glyph', color: MARK_COLORS.glyphOnLight, label }),
   'logo/lexis-mark-glyph-dark.svg': markSvg({ variant: 'glyph', label }),
-  'logo/lexis-mark-mono-ink.svg': markSvg({ variant: 'glyph', latin: INK, thai: INK, label }),
-  'logo/lexis-mark-mono-white.svg': markSvg({ variant: 'glyph', latin: '#FFFFFF', thai: '#FFFFFF', label })
+  'logo/lexis-mark-mono-ink.svg': markSvg({ variant: 'glyph', color: INK, label }),
+  'logo/lexis-mark-mono-white.svg': markSvg({ variant: 'glyph', color: '#FFFFFF', label })
 };
 
 const retired = /^lexis-mark-(badge|teal|black|white)/;

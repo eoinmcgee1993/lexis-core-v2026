@@ -82,10 +82,9 @@ function wrap(ctx, text, maxWidth, lang, maxLines) {
   return lines;
 }
 
-// The L + ล mark (19 Dec 2026), from the same data as the site's icon.
-// The card is near-black (#050B14) and the tile is ink (#1E293B), close
-// enough that the tile's edge would vanish, so it gets a faint light
-// outline here; the letters carry the mark either way.
+// The looped L (25 Dec 2026), from the same data as the site's icon. The
+// teal tile stands off the near-black card by itself, so the faint outline
+// the old ink tile needed here is gone.
 function drawMark(ctx, x, y, size) {
   ctx.save();
   ctx.translate(x, y);
@@ -94,13 +93,15 @@ function drawMark(ctx, x, y, size) {
   ctx.roundRect(0, 0, 100, 100, MARK_GEOMETRY.tileRadius);
   ctx.fillStyle = MARK_COLORS.tile;
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = MARK_COLORS.line;
+  ctx.lineWidth = MARK_GEOMETRY.strokeWidth;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.stroke(new Path2D(MARK_GEOMETRY.stroke));
+  const { cx, cy, r } = MARK_GEOMETRY.loop;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.fillStyle = MARK_COLORS.latin;
-  ctx.fill(new Path2D(MARK_GEOMETRY.latin));
-  ctx.fillStyle = MARK_COLORS.thai;
-  ctx.fill(new Path2D(MARK_GEOMETRY.thai));
   ctx.restore();
 }
 
