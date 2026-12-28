@@ -2,14 +2,15 @@
 
 Eight short animated videos for English speakers (visitors, expats, Thailand
 fans). One strange but true thing each, then one Thai word to say, then
-LEXIS's Thai practice. 1080x1920, 18 to 23 seconds, silent.
+LEXIS's Thai practice. 1080x1920, 26 to 47 seconds, narrated by LEXIS.
 
-Built by `build.mjs` from `episodes.json` (words) and `scenes.js` (drawings).
+`narrate.mjs` records her voice, then `build.mjs` builds the videos from
+`episodes.json` (words and timings), `scenes.js` (drawings) and `voice/`.
 Everything is drawn in code, so there are no photo licences or AI pictures.
 
-**When posting:** add a trending sound inside the app. Turn on **Your brand**
-under content disclosure, because each video promotes LEXIS. Do **not** turn on
-the AI-generated label: nothing here is AI-generated imagery or voice.
+**When posting:** turn on the **AI-generated** label, because her voice is
+generated. Turn on **Your brand** under content disclosure, because each video
+promotes LEXIS. A trending sound is optional: keep it very quiet under her voice.
 
 ## Captions
 

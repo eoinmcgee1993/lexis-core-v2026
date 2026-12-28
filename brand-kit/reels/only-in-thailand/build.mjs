@@ -1,12 +1,12 @@
-// Build the "Only in Thailand" videos: silent, animated, English for visitors
+// Build the "Only in Thailand" videos: animated, narrated by LEXIS, English for visitors
 // and expats, each ending on one Thai word and LEXIS's Thai practice.
 //
 //   node build.mjs [episode...]     render mp4s (all of them by default)
 //   node build.mjs --sheet out.png  one still per beat, to check the layout
 //
 // Words: episodes.json. Drawings: scenes.js. Needs Playwright's Chromium and
-// ffmpeg (FFMPEG, default "ffmpeg"). Silent on purpose, like ../social: add a
-// trending sound inside the app when posting.
+// ffmpeg (FFMPEG, default "ffmpeg"). Her voice comes from narrate.mjs, and
+// each scene starts on the cue where she starts that line.
 //
 // Safe area as in ../social/build_social.py: TikTok covers about the bottom
 // 400px and a strip down the right, so nothing that must be read goes there.
@@ -22,8 +22,11 @@ const root = join(here, '../../..');
 const { TRIAL } = await import(join(root, 'frontend/src/content/facts.js'));
 const { markSvg } = await import(join(root, 'frontend/src/brand/lexisMark.js'));
 const { chromium } = createRequire(join(root, 'frontend/package.json'))('playwright');
-const FPS = 30; const END = 3.4;
+// "Now you say it" needs room to say it, and she runs straight on to the
+// sign-off, so GAP seconds of silence go in before it. TAIL holds the end card.
+const FPS = 30; const GAP = 1.2; const TAIL = 0.8;
 const all = Object.fromEntries(Object.entries(JSON.parse(readFileSync(join(here, 'episodes.json'), 'utf8'))).filter(([k]) => k[0] !== '_'));
+const length = (name) => JSON.parse(readFileSync(join(here, 'voice', `${name}.json`), 'utf8')).duration + GAP + TAIL;
 const font = (f) => `data:font/woff2;base64,${readFileSync(join(root, 'frontend/public/fonts', f)).toString('base64')}`;
 const html = `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Fraunces;font-weight:600;src:url(${font('fraunces-600-var.woff2')})}
@@ -38,8 +41,8 @@ const html = `<!doctype html><meta charset="utf-8"><style>
 .end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 110px 260px;text-align:center;color:#FAFAF7;background:#0F1B2D}
 .end h1{font:600 88px/1.15 Fraunces,Plex;margin:56px 0 36px}.end p{font-size:50px;opacity:.9}.end u{text-decoration:none;color:#FF9E00;font-size:54px;margin-top:34px}
 </style><div id="s"></div><script>${readFileSync(join(here, 'scenes.js'), 'utf8')}
-const MARK=${JSON.stringify(markSvg({ size: 230 }))}, TRIAL=${TRIAL.minutes};
-window.draw=(ep,T)=>{let t=T,b=0;while(b<ep.beats.length&&t>=ep.beats[b].s){t-=ep.beats[b].s;b++}
+const MARK=${JSON.stringify(markSvg({ size: 230 }))}, TRIAL=${TRIAL.minutes}, GAP=${GAP};
+window.draw=(ep,T)=>{const cues=[...ep.beats.map(x=>x.cue),ep.close+GAP];let b=0;while(b<cues.length-1&&T>=cues[b+1])b++;const t=T-cues[b];
  const el=document.getElementById('s');const inn=(d,x=0)=>{const k=1-(1-Math.min(1,Math.max(0,(t-d)/.4)))**3;return 'opacity:'+k+';transform:translateY('+(1-k)*34+'px)'};
  if(b>=ep.beats.length){el.innerHTML='<div class="end"><div style="'+inn(0)+'">'+MARK+'</div><h1 style="'+inn(.1)+'">Say it out loud with LEXIS</h1><p style="'+inn(.35)+'">Practise Thai free for '+TRIAL+' minutes.<br>No card needed.</p><u style="'+inn(.6)+'">learnwithlexis.com</u></div>';return}
  const beat=ep.beats[b],fg=ep.dark?'#0F1B2D':'#FAFAF7',hi=ep.dark?'#B3261E':ep.bg==='#E2483D'?'#FFE9A8':'#FFB636';
@@ -57,13 +60,12 @@ if (args[0] === '--sheet') {
   const p = await open(); const shots = [];
   const measure = [];
   for (const [name, ep] of Object.entries(all)) {
-    let at = 0;
-    for (const [i, beat] of [...ep.beats, { s: END }].entries()) {
-      await p.evaluate(([e, T]) => window.draw(e, T), [ep, at + beat.s - 0.15]);
+    const ends = [...ep.beats.slice(1).map((x) => x.cue), ep.close + GAP, length(name)];
+    for (const [i, beat] of [...ep.beats, {}].entries()) {
+      await p.evaluate(([e, T]) => window.draw(e, T), [ep, ends[i] - 0.15]);
       const low = await p.evaluate(() => { const e = document.querySelector('.h,.thai'); return e ? Math.round(e.getBoundingClientRect().bottom) : 0; });
       if (low > 660) measure.push(`${name} beat ${i}: words end at y=${low}, over the drawing`);
       if (beat.text || beat.thai || name[0] === '1') shots.push((await p.screenshot({ type: 'jpeg', quality: 80 })).toString('base64'));
-      at += beat.s;
     }
   }
   await p.setViewportSize({ width: 1960, height: 10 });
@@ -73,9 +75,9 @@ if (args[0] === '--sheet') {
   const names = args.length ? args : Object.keys(all);
   await Promise.all(names.map(async (name) => {
     const ep = all[name]; if (!ep) throw new Error(`no episode ${name}`);
-    const p = await open(); const n = Math.round((ep.beats.reduce((s, b) => s + b.s, 0) + END) * FPS);
-    const ff = spawn(process.env.FFMPEG || 'ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', FPS, '-i', '-', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo',
-      '-shortest', '-vf', 'scale=out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', join(here, `${name}.mp4`)].map(String), { stdio: ['pipe', 'inherit', 'inherit'] });
+    const p = await open(); const n = Math.round(length(name) * FPS);
+    const ff = spawn(process.env.FFMPEG || 'ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', FPS, '-i', '-', '-i', join(here, 'voice', `${name}.mp3`), '-t', n / FPS,
+      '-filter_complex', `[0:v]scale=out_range=tv,format=yuv420p[v];[1:a]asplit[p][q];[p]atrim=0:${ep.close}[x];[q]atrim=${ep.close},asetpts=PTS-STARTPTS,adelay=${GAP * 1000}:all=1[y];[x][y]concat=n=2:v=0:a=1,apad[a]`, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', join(here, `${name}.mp4`)].map(String), { stdio: ['pipe', 'inherit', 'inherit'] });
     for (let f = 0; f < n; f++) {
       await p.evaluate(([e, T]) => window.draw(e, T), [ep, f / FPS]);
       if (!ff.stdin.write(await p.screenshot({ type: 'jpeg', quality: 93 }))) await once(ff.stdin, 'drain');
