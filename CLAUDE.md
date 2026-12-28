@@ -53,12 +53,13 @@ tutor at learnwithlexis.com) and nothing else.
 ```bash
 # Backend
 cd backend
-npm test                       # runs all five suites below in sequence
+npm test                       # runs all six suites below in sequence
 node test/fair-use.test.mjs    # there is no runner; each suite is a plain script
 node test/checkout.test.mjs    # boots app.mjs against local fake Stripe/Supabase
 node test/higgsfield.test.mjs  # same, against fake Higgsfield + in-memory PostgREST
 node test/analytics.test.mjs   # same; pins utm_* keys surviving sanitiseMetadata()
 node test/limits.test.mjs      # same; pins why a call is refused (trial / pass ended / out of minutes)
+node test/tutor-voice.test.mjs # pins that LEXIS speaks Thai as a woman (ค่ะ, not ครับ)
 npm run dev                    # node --watch server.mjs (needs backend/.env)
 node --check app.mjs           # fast syntax gate before committing
 
@@ -260,7 +261,7 @@ any key missing from `SOURCE_KEYS`: lose `utm_content` there and nothing errors,
 the per-post marketing report (`docs/marketing-report.sql`) just comes back
 empty weeks later.
 
-All five backend suites run in CI on every pull request and on pushes to `main`
+All six backend suites run in CI on every pull request and on pushes to `main`
 (`.github/workflows/test.yml`) as the `backend` job. Two more jobs sit beside it:
 `frontend` runs the real `npm ci && npm run build`, prerender included, and
 `copy` runs `scripts/check-copy.mjs`. The workflow needs no secrets: no suite
