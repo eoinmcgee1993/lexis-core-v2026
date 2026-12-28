@@ -73,6 +73,8 @@ cd frontend
 npm run dev                    # vite
 npm run build                  # vite build && node scripts/prerender.mjs
 npm run build:vite-only        # skip prerender when you only need to typecheck the bundle
+node scripts/callTurns.test.mjs # what a live call shows, replayed from OpenAI's events (also in CI)
+node scripts/visemes.test.mjs   # how her mouth follows her voice (also in CI)
 ```
 
 There is no linter and no formatter configured. Don't add one incidentally.

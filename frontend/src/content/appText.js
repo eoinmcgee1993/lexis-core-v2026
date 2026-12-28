@@ -151,6 +151,7 @@ export const APP_TEXT = {
       speaking: 'LEXIS is speaking...',
       hearing: 'Listening...',
       thinking: 'Thinking...',
+      noReply: "LEXIS couldn't answer that. Please say it again.",
       reconnecting: 'Reconnecting...',
       ended: 'Call ended. See you next time!'
     },
@@ -241,6 +242,7 @@ export const APP_TEXT = {
       speaking: 'LEXIS กำลังพูด...',
       hearing: 'กำลังฟัง...',
       thinking: 'กำลังคิด...',
+      noReply: 'LEXIS ตอบไม่ได้ กรุณาพูดอีกครั้ง',
       reconnecting: 'กำลังเชื่อมต่อใหม่...',
       ended: 'จบการสนทนาแล้ว ไว้คุยกันใหม่!'
     },

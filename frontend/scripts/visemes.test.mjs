@@ -104,5 +104,33 @@ ok('easing moves toward the target', eased.viseme_aa > 0 && eased.viseme_aa < 1,
 ok('a huge delta snaps rather than overshooting',
   easeVisemes(emptyVisemes(), { ...emptyVisemes(), viseme_aa: 1 }, 10, 14).viseme_aa === 1);
 
+// --- createJawTracker: the photo avatar on a live call ---------------------
+const { createJawTracker, JAW_ANALYSER } = await import('../src/lib/visemes.js');
+const jawFrame = (loHz, hiHz, dB) => {
+  const { fftSize, minDecibels: lo, maxDecibels: hi } = JAW_ANALYSER;
+  const bin = 48000 / fftSize;
+  return Uint8Array.from({ length: fftSize / 2 }, (_, i) =>
+    (i * bin >= loHz && i * bin < hiHz ? Math.round((255 * (dB - lo)) / (hi - lo)) : 0));
+};
+{
+  const read = createJawTracker();
+  const vowel = read(jawFrame(350, 1200, -30));
+  ok('jaw: a vowel opens the mouth', vowel > 0.9);
+  // The reported fault: 12 dB down is a gap between syllables, and on the
+  // decibel scale it still read as nearly as open as the vowel.
+  ok('jaw: the dip between syllables nearly closes it', read(jawFrame(350, 1200, -42)) < 0.35);
+  ok('jaw: /s/ keeps it shut', read(jawFrame(4000, 8000, -25)) === 0);
+  ok('jaw: /m/ keeps it shut', read(jawFrame(0, 300, -25)) < 0.1);
+  ok('jaw: silence closes it', read(jawFrame(0, 0, -90)) === 0);
+}
+{
+  const read = createJawTracker();
+  read(jawFrame(350, 1200, -30));
+  for (let i = 0; i < 60 * 30; i++) read(jawFrame(0, 0, -90));
+  ok('jaw: room noise after a long pause does not become speech', read(jawFrame(350, 1200, -72)) < 0.1);
+  const quiet = createJawTracker();
+  ok('jaw: a quieter call still opens fully', quiet(jawFrame(350, 1200, -44)) > 0.9);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
