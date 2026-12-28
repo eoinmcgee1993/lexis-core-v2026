@@ -156,6 +156,48 @@ export function emptyVisemes() {
   };
 }
 
+// Jaw opening for the photo avatar on a live call (28 Dec 2026).
+//
+// `openness` above is built from byte-frequency data, which is DECIBELS
+// squeezed into 0-255. On that scale a syllable and the gap after it are
+// nearly the same number, so on real speech the mouth opened at the start of
+// a sentence and hung there: the owner reported "just opens and stops open".
+// Over six recordings of her live voice it followed the voice at a
+// correlation of 0.25, 164 ms late, with 0.4 openings a second. Undoing the
+// decibels and measuring against her own recent peak gives about 0.7, 33 ms
+// and 3 a second, which is roughly syllable rate.
+//
+// 350-1200 Hz is the first formant without the voicing hum under it, so /m/
+// and /s/ both close the mouth. The peak is remembered for a few seconds
+// because her level varies by device and by line; its floor stops room noise
+// from becoming the peak once she goes quiet.
+//
+// It still only opens and closes ONE mouth shape. Lips rounding for "oo" or
+// meeting for "b" needs more photos or video, not a better number here.
+export const JAW_ANALYSER = { fftSize: 1024, smoothingTimeConstant: 0.3, minDecibels: -90, maxDecibels: -10 };
+const JAW_BAND = [350, 1200];
+const JAW_SILENCE = 10 ** (-62 / 20);
+const JAW_PEAK_FLOOR = 0.012;
+const JAW_PEAK_HOLD_S = 2.5;
+
+// `read(freqData, sampleRate, seconds)` takes bytes from an analyser set up
+// with JAW_ANALYSER and the time since the last read; returns 0-1.
+export function createJawTracker() {
+  const { fftSize, minDecibels, maxDecibels } = JAW_ANALYSER;
+  let peak = JAW_PEAK_FLOOR;
+  return function read(freqData, sampleRate = 48000, seconds = 1 / 60) {
+    const binHz = sampleRate / fftSize;
+    let power = 0;
+    for (let i = Math.floor(JAW_BAND[0] / binHz); i < Math.ceil(JAW_BAND[1] / binHz) && i < freqData.length; i++) {
+      power += 10 ** (((freqData[i] / 255) * (maxDecibels - minDecibels) + minDecibels) / 10);
+    }
+    let amplitude = Math.sqrt(power);
+    if (amplitude < JAW_SILENCE) amplitude = 0;
+    peak = Math.max(amplitude, JAW_PEAK_FLOOR, peak * Math.exp(-Math.max(0, seconds) / JAW_PEAK_HOLD_S));
+    return clamp01((amplitude / peak - 0.1) / 0.65) ** 0.8;
+  };
+}
+
 // Frame-to-frame easing, so a rig doesn't jitter at 60fps. Same exponential
 // form TutorAvatar3D and TutorAvatarPhoto already use for their single
 // values (current + (target - current) * min(1, delta * rate)); kept here so

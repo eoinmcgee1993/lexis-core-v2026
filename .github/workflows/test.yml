@@ -122,6 +122,11 @@ jobs:
       # precise shape of the #113 failure this job exists to catch.
       - run: npm ci
 
+      # What a live call shows and how her mouth follows her voice. Plain
+      # scripts like the backend suites; nothing ran them but a person until
+      # 28 Dec 2026.
+      - run: node scripts/callTurns.test.mjs && node scripts/visemes.test.mjs
+
       # `npm run build`, not `build:vite-only`. The prerender half is where
       # the marketing and legal routes actually get their indexable HTML —
       # seventeen routes driven through a real headless Chromium — so a

@@ -157,7 +157,7 @@ function Photo({ src, onError, className, style }) {
   );
 }
 
-export default function TutorAvatarPhoto({ photoUrl, tutorLevel, openness = null, isConnected, isConnecting, onError, paused = false }) {
+export default function TutorAvatarPhoto({ photoUrl, tutorLevel, openness = null, jaw = null, isConnected, isConnecting, onError, paused = false }) {
   const active = isConnected || isConnecting;
   const [failed, setFailed] = useState(false);
   // Each overlay variant fails independently of the base photo and of each
@@ -205,7 +205,13 @@ export default function TutorAvatarPhoto({ photoUrl, tutorLevel, openness = null
   // the speech envelope and read as jittering in place rather than
   // opening and closing. Reported from a real device. Do not raise this
   // without re-testing the hero demo, not just a live session.
-  const openAmount = useSmoothed(rawOpenAmount, 10, !paused);
+  //
+  // `jaw` (live calls, 28 Dec 2026) is that re-test's answer rather than an
+  // exception to it: it comes from createJawTracker, already 0-1 and with no
+  // per-frame noise to average away, so it skips the gain and curve above and
+  // takes a faster rate. At 10 it lagged her voice by a whole syllable. 18
+  // and not higher: 25+ matches slightly better on paper but flutters.
+  const openAmount = useSmoothed(jaw ?? rawOpenAmount, jaw === null ? 10 : 18, !paused);
   const blinkAmount = useBlink(!paused); // 0 = eyes open, 1 = fully closed
 
   if (failed) return null;
@@ -234,7 +240,9 @@ export default function TutorAvatarPhoto({ photoUrl, tutorLevel, openness = null
       {!variantFailed.open && (
         <Photo
           src={open}
-          className="absolute inset-0 w-full h-full object-cover transition-opacity duration-75 ease-out"
+          // No CSS transition while `jaw` drives it: that is another 75 ms
+          // of lag on top of easing that is already done.
+          className={`absolute inset-0 w-full h-full object-cover ${jaw === null ? 'transition-opacity duration-75 ease-out' : ''}`}
           style={{ opacity: mouthOnlyOpacity }}
           onError={() => markVariantFailed('open')}
         />

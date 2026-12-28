@@ -123,6 +123,7 @@ function TutorAvatar({ isConnected, isConnecting, tutorLevel, tutorMouth = null 
         isConnecting={isConnecting}
         tutorLevel={tutorLevel}
         openness={tutorMouth ? tutorMouth.openness : null}
+        jaw={tutorMouth?.jaw ?? null}
         onError={() => setPhotoFailed(true)}
       />
     );
@@ -299,10 +300,10 @@ export default function LiveStage({
             expected, not a bug, and mirrors how real closed captions lag
             slightly behind speech. */}
         {transcripts.length > 0 && (
-          <div ref={transcriptContainerRef} className="w-full mt-10 bg-white/5 border border-white/10 rounded-2xl p-4 max-h-60 overflow-y-auto space-y-3">
+          <div ref={transcriptContainerRef} className="w-full mt-10 bg-white/5 border border-white/10 rounded-2xl p-4 max-h-60 overflow-y-auto space-y-3 [color-scheme:dark]">
             <div className="text-[11px] text-slate-500 uppercase tracking-wider mb-2">{t.live.conversation}</div>
             {transcripts.map((item, idx) => (
-              <div key={idx} className={`text-sm leading-relaxed p-3 rounded-xl ${item.speaker === 'lexis' ? 'bg-teal-950/30 border border-teal-800/30 text-teal-100 ml-4' : 'bg-white/5 border border-white/10 text-slate-300 mr-4'}`}>
+              <div key={item.id || idx} className={`text-sm leading-relaxed p-3 rounded-xl ${item.speaker === 'lexis' ? 'bg-teal-950/30 border border-teal-800/30 text-teal-100 ml-4' : 'bg-white/5 border border-white/10 text-slate-300 mr-4'}`}>
                 <span className="font-bold uppercase text-[11px] tracking-wider mr-2 opacity-60">{item.speaker === 'lexis' ? 'LEXIS:' : t.live.you}</span>
                 {item.text}
                 {item.speaker === 'lexis' && item.translation && (

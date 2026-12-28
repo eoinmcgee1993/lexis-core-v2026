@@ -18,7 +18,10 @@ import HistoryStage from '../components/stages/HistoryStage';
 import { useSeo } from '../lib/useSeo';
 import { trackEvent } from '../lib/analytics';
 import { reportError } from '../lib/errorReporting';
-import { analyseFrame, emptyVisemes } from '../lib/visemes';
+import { JAW_ANALYSER, analyseFrame, createJawTracker, emptyVisemes } from '../lib/visemes';
+import {
+  NO_REPLY, addLexisText, addTranslation, callFault, replyProgress, reserveStudentLine, setStudentText, spokenLines
+} from '../lib/callTurns';
 
 import { hasLiveAccess } from '../lib/entitlement';
 import { APP_TEXT } from '../content/appText';
@@ -34,6 +37,7 @@ const MOUTH_EPSILON = 1 / 256;
 function mouthChanged(prev, next) {
   if (!prev || !next) return true;
   if (Math.abs((prev.openness || 0) - (next.openness || 0)) > MOUTH_EPSILON) return true;
+  if (prev.jaw !== next.jaw) return true; // already rounded where it is read
   const a = prev.visemes || {};
   const b = next.visemes || {};
   for (const key of Object.keys(b)) {
@@ -406,7 +410,7 @@ export default function LexisApp({ navigateTo }) {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${freshSession.access_token}`
           },
-          body: JSON.stringify({ transcripts, direction: sessionDirectionRef.current })
+          body: JSON.stringify({ transcripts: spokenLines(transcripts), direction: sessionDirectionRef.current })
         });
         if (!res.ok) throw new Error(`Feedback request failed: ${res.status}`);
         const data = await res.json();
@@ -460,24 +464,13 @@ export default function LexisApp({ navigateTo }) {
     }
   };
 
-  const appendTranscript = useCallback((speaker, text) => {
-    if (!text) return;
-    setTranscripts((prev) => {
-      const last = prev[prev.length - 1];
-      if (last && last.speaker === speaker && speaker === 'lexis') {
-        return [...prev.slice(0, -1), { ...last, text: last.text + text }];
-      }
-      return [...prev, { speaker, text }];
-    });
-  }, []);
-
   // Fires once per completed LEXIS turn (see the response.done handler
   // below) — a separate, non-blocking call rather than something the
   // realtime session itself produces inline. See /api/translate's own
   // comment in backend/app.mjs for why. Failures here are deliberately
   // silent: a transcript line just renders without a translation rather
   // than surfacing an error over something as minor as a caption.
-  const requestTranslation = useCallback(async (idx, text, direction) => {
+  const requestTranslation = useCallback(async (id, text, direction) => {
     try {
       const { data: { session: freshSession } } = await supabase.auth.getSession();
       if (!freshSession) return;
@@ -492,12 +485,7 @@ export default function LexisApp({ navigateTo }) {
       if (!res.ok) return;
       const data = await res.json();
       if (!data.translation) return;
-      setTranscripts((prev) => {
-        if (idx >= prev.length || prev[idx]?.speaker !== 'lexis') return prev;
-        const next = [...prev];
-        next[idx] = { ...next[idx], translation: data.translation };
-        return next;
-      });
+      setTranscripts((prev) => addTranslation(prev, id, data.translation));
     } catch (err) {
       console.warn('[LEXIS Translate Warning]', err);
     }
@@ -534,12 +522,20 @@ export default function LexisApp({ navigateTo }) {
       // nothing here touches playback at all — the worst case of getting
       // the delay wrong is a mouth that lags slightly, which is the same
       // class of fault as today's, not a new one.
+      let jawAnalyser = null;
       if (remoteStream) {
         const remoteCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (remoteCtx.state === 'suspended') remoteCtx.resume();
         const remoteAnalyser = remoteCtx.createAnalyser();
         remoteAnalyser.fftSize = 512;
-        remoteCtx.createMediaStreamSource(remoteStream).connect(remoteAnalyser);
+        const remoteSource = remoteCtx.createMediaStreamSource(remoteStream);
+        remoteSource.connect(remoteAnalyser);
+        // A second tap for the photo's jaw: it needs far less smoothing than
+        // the waveform ring, which looks nervous without it. See
+        // createJawTracker in lib/visemes.js.
+        jawAnalyser = remoteCtx.createAnalyser();
+        Object.assign(jawAnalyser, JAW_ANALYSER);
+        remoteSource.connect(jawAnalyser);
         remoteAudioContextRef.current = remoteCtx;
         remoteAnalyserRef.current = remoteAnalyser;
       }
@@ -588,6 +584,9 @@ export default function LexisApp({ navigateTo }) {
       // history at ~60fps is a small, fixed cost and covers the 400ms cap
       // with room to spare.
       const remoteLevelHistory = [];
+      const readJaw = createJawTracker();
+      const jawData = jawAnalyser ? new Uint8Array(jawAnalyser.frequencyBinCount) : null;
+      let lastFrameAt = performance.now();
 
       const renderFrame = () => {
         if (!localAnalyserRef.current) return;
@@ -622,6 +621,12 @@ export default function LexisApp({ navigateTo }) {
         const mouth = remoteData
           ? analyseFrame(remoteData, remoteAudioContextRef.current?.sampleRate || 48000, remoteAnalyserRef.current?.fftSize || 512)
           : { openness: 0, visemes: emptyVisemes() };
+        if (jawAnalyser) {
+          jawAnalyser.getByteFrequencyData(jawData);
+          // Rounded so an idle mouth compares equal and costs no renders.
+          mouth.jaw = Math.round(readJaw(jawData, jawAnalyser.context.sampleRate, (now - lastFrameAt) / 1000) * 100) / 100;
+        }
+        lastFrameAt = now;
         remoteLevelHistory.push({ t: now, level: remoteLevel, mouth });
         while (remoteLevelHistory.length > 1 && now - remoteLevelHistory[0].t > 1000) {
           remoteLevelHistory.shift();
@@ -717,6 +722,9 @@ export default function LexisApp({ navigateTo }) {
     setLimit(null);
     setSessionError('');
     setAudioBlocked(false);
+    // Practising twice without a page reload carried the first call's lines
+    // into the second, on screen and in what /api/feedback graded.
+    setTranscripts([]);
 
     // Local, not React state: the catch block below needs to know whether
     // *this* attempt already surfaced the trial-exhausted banner (which has
@@ -913,9 +921,27 @@ export default function LexisApp({ navigateTo }) {
       const dc = pc.createDataChannel('oai-events');
       dcRef.current = dc;
 
+      // Belong to this call only, so they live here rather than in refs a
+      // later call would inherit. See lib/callTurns.js.
+      let reply = NO_REPLY;
+      const lexisText = new Map(); // item_id -> her words so far, for translation
+      const loggedFaults = new Set();
+
       dc.onmessage = (e) => {
         try {
           const event = JSON.parse(e.data);
+
+          const progress = replyProgress(reply, event);
+          reply = progress.reply;
+          const fault = callFault(event);
+          if (fault) {
+            console.error('[LEXIS Realtime Fault]', fault);
+            // Once per call per fault: a rate limit repeats on every turn.
+            if (!loggedFaults.has(fault)) {
+              loggedFaults.add(fault);
+              reportError('Realtime Fault', new Error(fault), { direction });
+            }
+          }
 
           if (event.type === 'response.created') {
             isAssistantSpeakingRef.current = true;
@@ -937,9 +963,12 @@ export default function LexisApp({ navigateTo }) {
               setAudioBlocked(true);
             });
           } else if (event.type === 'response.audio_transcript.delta' || event.type === 'response.output_audio_transcript.delta') {
-            appendTranscript('lexis', event.delta);
+            lexisText.set(event.item_id, (lexisText.get(event.item_id) || '') + (event.delta || ''));
+            setTranscripts((prev) => addLexisText(prev, event.item_id, event.delta));
+          } else if (event.type === 'input_audio_buffer.committed') {
+            setTranscripts((prev) => reserveStudentLine(prev, event.item_id));
           } else if (event.type === 'conversation.item.input_audio_transcription.completed') {
-            appendTranscript('user', event.transcript);
+            setTranscripts((prev) => setStudentText(prev, event.item_id, event.transcript));
           } else if (event.type === 'input_audio_buffer.speech_started') {
             // Synchronized Client Barge-In
             const wasBargeIn = isAssistantSpeakingRef.current;
@@ -977,23 +1006,24 @@ export default function LexisApp({ navigateTo }) {
             setStatus(t.status.thinking);
           } else if (event.type === 'response.done') {
             isAssistantSpeakingRef.current = false;
-            setVoiceState('listening');
-            setStatus(t.status.waiting);
             // Kick off the live-translation subtitle for the turn that just
             // finished — see requestTranslation's own comment above for why
             // this is a separate async call rather than blocking anything.
-            // translationRequested guards against firing twice for the same
-            // entry (response.done can, in principle, land more than once
-            // for edge-case turns).
-            setTranscripts((prev) => {
-              const idx = prev.length - 1;
-              const last = prev[idx];
-              if (last && last.speaker === 'lexis' && last.text && !last.translationRequested) {
-                requestTranslation(idx, last.text, direction);
-                return [...prev.slice(0, -1), { ...last, translationRequested: true }];
-              }
-              return prev;
-            });
+            // Taking the line out of lexisText guards against asking twice
+            // (response.done can, in principle, land more than once for
+            // edge-case turns).
+            for (const [id, text] of lexisText) {
+              lexisText.delete(id);
+              if (text) requestTranslation(id, text, direction);
+            }
+          }
+
+          // After the branches above, so a finished reply has the last word.
+          // response.created already set 'speaking' for itself.
+          if (progress.show && event.type !== 'response.created') {
+            setVoiceState(progress.show);
+            const failed = event.type === 'response.done' && fault;
+            setStatus(progress.show === 'speaking' ? t.status.speaking : failed ? t.status.noReply : t.status.waiting);
           }
         } catch (err) {
           console.error('[LEXIS Event Error]', err);
@@ -1219,7 +1249,7 @@ export default function LexisApp({ navigateTo }) {
         tutorMouth={tutorMouth}
         audioLevel={audioLevel}
         canvasRef={canvasRef}
-        transcripts={transcripts}
+        transcripts={spokenLines(transcripts)}
         transcriptContainerRef={transcriptContainerRef}
         isMuted={isMuted}
         onToggleMute={toggleMute}
