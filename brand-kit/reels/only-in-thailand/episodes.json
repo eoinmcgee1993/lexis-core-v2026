@@ -1,0 +1,46 @@
+{
+  "_note": "Words for 'Only in Thailand'. `scene` picks the drawing in scenes.js; beats play in order, `s` seconds each. *Stars* mark the highlighted words. Every claim is sourced in README.md: change both together. The trial length comes from facts.js.",
+  "1-spirit-soda": { "scene": "soda", "bg": "#16263D", "beats": [
+    { "s": 3.4, "text": "In Thailand, the spirits drink *strawberry soda*." },
+    { "s": 4.0, "text": "Tiny houses stand on posts all over the country. They're homes for the *spirits of the land*." },
+    { "s": 4.0, "text": "People leave flowers, snacks and, very often, *open bottles of red soda*." },
+    { "s": 4.4, "text": "Why red? Nobody knows for sure. One popular theory: *it replaced blood*." },
+    { "s": 3.4, "thai": "ศาลพระภูมิ", "roman": "san phra phum", "en": "spirit house" } ] },
+  "2-laughing-numbers": { "scene": "laugh", "bg": "#E2483D", "beats": [
+    { "s": 3.4, "text": "If a Thai friend texts you *555*, don't call it." },
+    { "s": 4.0, "text": "In Thai, the number 5 is pronounced *“ha”*." },
+    { "s": 4.0, "text": "So 555 is “hahaha”. *More fives, bigger laugh.*" },
+    { "s": 3.2, "thai": "ห้า", "roman": "hâa", "en": "five (or a laugh)" } ] },
+  "3-longest-name": { "scene": "name", "bg": "#0D7D74", "beats": [
+    { "s": 3.2, "text": "Bangkok *isn't called Bangkok*." },
+    { "s": 3.6, "text": "Thais call it *Krung Thep*. And that's the short version." },
+    { "s": 4.6, "text": "The full name:" },
+    { "s": 3.6, "text": "*168 letters.* Guinness World Records says it's the longest place name on Earth." },
+    { "s": 3.4, "thai": "กรุงเทพฯ", "roman": "Krung Thep", "en": "City of Angels" } ] },
+  "4-shampoo": { "scene": "nicknames", "bg": "#FF9E00", "dark": true, "beats": [
+    { "s": 3.6, "text": "Meet Golf, Bank, Pizza and Shampoo. *They're people.*" },
+    { "s": 4.0, "text": "Most Thais get a nickname as a baby. *It can be almost anything.*" },
+    { "s": 4.6, "text": "The formal name is for paperwork. *The nickname is for life.*" },
+    { "s": 3.4, "thai": "ชื่อเล่น", "roman": "chue len", "en": "nickname (“play name”)" } ] },
+  "5-nine-month-year": { "scene": "year", "bg": "#16263D", "beats": [
+    { "s": 3.6, "text": "In Thailand, 2027 is the year *2570*." },
+    { "s": 3.6, "text": "The Thai calendar runs *543 years ahead*." },
+    { "s": 4.0, "text": "It gets stranger. The Thai year used to start *in April*." },
+    { "s": 4.4, "text": "When New Year moved to January, one year lost 3 months. *1940 had only nine.*" },
+    { "s": 3.4, "thai": "สวัสดีปีใหม่", "roman": "sa-wat-dee pee mai", "en": "Happy New Year" } ] },
+  "6-seven-is-one": { "scene": "clock", "bg": "#1B1F4B", "beats": [
+    { "s": 3.6, "text": "In Thailand, 7 in the evening can be *one o'clock*." },
+    { "s": 4.2, "text": "In everyday Thai, the count *starts again at 7*." },
+    { "s": 4.2, "text": "So “dinner at two” tonight *means 8 pm*." },
+    { "s": 3.4, "thai": "หนึ่งทุ่ม", "roman": "nueng thum", "en": "7 pm (“one” in the evening)" } ] },
+  "7-bottle-temple": { "scene": "bottles", "bg": "#12324A", "beats": [
+    { "s": 4.0, "text": "This temple is built from *over a million beer bottles*." },
+    { "s": 3.8, "text": "In 1984, monks in Sisaket began *collecting empties*." },
+    { "s": 4.0, "text": "They built with the glass. *Even the caps became mosaics.*" },
+    { "s": 3.6, "thai": "วัดล้านขวด", "roman": "wat lan khuat", "en": "temple of a million bottles" } ] },
+  "8-monkey-banquet": { "scene": "monkeys", "bg": "#0D7D74", "beats": [
+    { "s": 3.6, "text": "One Thai town throws a *banquet for its monkeys*." },
+    { "s": 3.8, "text": "In Lopburi, wild macaques have long lived *around an ancient temple*." },
+    { "s": 4.2, "text": "A hotel owner started the feast in 1989. Now it's *about two tonnes* of fruit and veg." },
+    { "s": 3.2, "thai": "ลิง", "roman": "ling", "en": "monkey" } ] }
+}
