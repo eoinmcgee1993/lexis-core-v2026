@@ -1,44 +1,44 @@
 {
-  "_note": "Words for 'Only in Thailand'. `scene` picks the drawing in scenes.js; beats play in order. *Stars* mark the highlighted words. Every claim is sourced in README.md: change both together. The trial length comes from facts.js. LEXIS reads `say` where it is given, otherwise the caption (narrate.mjs). `cue` is the second of voice/<episode>.mp3 at which that line starts, and `close` where the sign-off starts: each is the end of the pause before the line (ffmpeg silencedetect, -35dB), matched to the word times in voice/<episode>.json. Re-record an episode and its cues must be read again.",
-  "1-spirit-soda": { "scene": "soda", "bg": "#16263D", "close": 29.69, "beats": [
+  "_note": "Words for 'Only in Thailand'. `scene` picks the drawing in scenes.js; beats play in order. *Stars* mark the highlighted words. Every claim is sourced in README.md: change both together. The trial length comes from facts.js. LEXIS reads `say` where it is given, otherwise the caption (narrate.mjs). `cue` is the second of voice/<episode>.mp3 at which that line starts, and `close` where the sign-off starts: each is the end of the pause before the line (ffmpeg silencedetect, -35dB), matched to the word times in voice/<episode>.json. Re-record an episode and its cues must be read again. `native` lists the Thai: LEXIS's English voice gets the sounds and tones wrong, so `from`-`to` of her take is cut out and voice/thai/<clip>.mp3 goes in, spoken by the native Thai voice Noon (ElevenLabs eleven_v4). `length` is that clip in seconds; build.mjs moves the later cues to fit.",
+  "1-spirit-soda": { "scene": "soda", "bg": "#16263D", "close": 29.69, "native": [{"clip": "1-spirit-soda", "from": 26.75, "to": 28.05, "length": 1.33}], "beats": [
     {"cue": 0, "text": "In Thailand, the spirits drink *strawberry soda*."},
     {"cue": 4.67, "text": "Tiny houses stand on posts all over the country. They're homes for the *spirits of the land*."},
     {"cue": 12.76, "text": "People leave flowers, snacks and, very often, *open bottles of red soda*."},
     {"cue": 18.74, "text": "Why red? Nobody knows for sure. One popular theory: *it replaced blood*."},
     {"cue": 25.41, "thai": "ศาลพระภูมิ", "roman": "san phra phum", "en": "spirit house", "say": "Now you say it. ศาลพระภูมิ. Spirit house."} ] },
-  "2-laughing-numbers": { "scene": "laugh", "bg": "#E2483D", "close": 20.03, "beats": [
+  "2-laughing-numbers": { "scene": "laugh", "bg": "#E2483D", "close": 20.03, "native": [{"clip": "2-laughing-numbers", "from": 17.4, "to": 18.15, "length": 0.63}], "beats": [
     {"cue": 0, "text": "If a Thai friend texts you *555*, don't call it.", "say": "If a Thai friend texts you five five five, don't call it."},
     {"cue": 6.09, "text": "In Thai, the number 5 is pronounced *“ha”*."},
     {"cue": 9.42, "text": "So 555 is “hahaha”. *More fives, bigger laugh.*", "say": "So five five five is hahaha. More fives, bigger laugh."},
     {"cue": 15.78, "thai": "ห้า", "roman": "hâa", "en": "five (or a laugh)", "say": "Now you say it. ห้า. Five."} ] },
-  "3-longest-name": { "scene": "name", "bg": "#0D7D74", "close": 39.98, "beats": [
+  "3-longest-name": { "scene": "name", "bg": "#0D7D74", "close": 39.98, "native": [{"clip": "3-longest-name-full", "from": 9.8, "to": 27.35, "length": 16.64}, {"clip": "3-longest-name", "from": 37.5, "to": 38.05, "length": 0.86}], "beats": [
     {"cue": 0, "text": "Bangkok *isn't called Bangkok*."},
     {"cue": 2.62, "text": "Thais call it *Krung Thep*. And that's the short version."},
     {"cue": 7.01, "text": "The full name:", "say": "Ready? Here's the full name. กรุงเทพมหานคร อมรรัตนโกสินทร์ มหินทรายุธยา มหาดิลกภพ นพรัตนราชธานีบูรีรมย์ อุดมราชนิเวศน์มหาสถาน อมรพิมานอวตารสถิต สักกะทัตติยวิษณุกรรมประสิทธิ์."},
     {"cue": 28.33, "text": "*168 letters.* Guinness World Records says it's the longest place name on Earth.", "say": "A hundred and sixty-eight letters. Guinness World Records says it's the longest place name on Earth."},
     {"cue": 35.08, "thai": "กรุงเทพฯ", "roman": "Krung Thep", "en": "City of Angels", "say": "Now you say it. Just the short one. กรุงเทพ. City of Angels."} ] },
-  "4-shampoo": { "scene": "nicknames", "bg": "#FF9E00", "dark": true, "close": 21.21, "beats": [
+  "4-shampoo": { "scene": "nicknames", "bg": "#FF9E00", "dark": true, "close": 21.21, "native": [{"clip": "4-shampoo", "from": 18.35, "to": 19.3, "length": 0.94}], "beats": [
     {"cue": 0, "text": "Meet Golf, Bank, Pizza and Shampoo. *They're people.*"},
     {"cue": 6.23, "text": "Most Thais get a nickname as a baby. *It can be almost anything.*"},
     {"cue": 11.88, "text": "The formal name is for paperwork. *The nickname is for life.*"},
     {"cue": 16.68, "thai": "ชื่อเล่น", "roman": "chue len", "en": "nickname (“play name”)", "say": "Now you say it. ชื่อเล่น. Nickname."} ] },
-  "5-nine-month-year": { "scene": "year", "bg": "#16263D", "close": 26.88, "beats": [
+  "5-nine-month-year": { "scene": "year", "bg": "#16263D", "close": 26.88, "native": [{"clip": "5-nine-month-year", "from": 22.75, "to": 24.35, "length": 1.49}], "beats": [
     {"cue": 0, "text": "In Thailand, 2027 is the year *2570*.", "say": "In Thailand, twenty twenty-seven is the year twenty-five seventy."},
     {"cue": 5.21, "text": "The Thai calendar runs *543 years ahead*.", "say": "The Thai calendar runs five hundred and forty-three years ahead."},
     {"cue": 9.56, "text": "It gets stranger. The Thai year used to start *in April*."},
     {"cue": 14.17, "text": "When New Year moved to January, one year lost 3 months. *1940 had only nine.*", "say": "When New Year moved to January, one year lost three months. Nineteen forty had only nine."},
     {"cue": 21.19, "thai": "สวัสดีปีใหม่", "roman": "sa-wat-dee pee mai", "en": "Happy New Year", "say": "Now you say it. สวัสดีปีใหม่. Happy New Year."} ] },
-  "6-seven-is-one": { "scene": "clock", "bg": "#1B1F4B", "close": 19.54, "beats": [
+  "6-seven-is-one": { "scene": "clock", "bg": "#1B1F4B", "close": 19.54, "native": [{"clip": "6-seven-is-one", "from": 16.55, "to": 17.65, "length": 0.99}], "beats": [
     {"cue": 0, "text": "In Thailand, 7 in the evening can be *one o'clock*.", "say": "In Thailand, seven in the evening can be one o'clock."},
     {"cue": 5.85, "text": "In everyday Thai, the count *starts again at 7*.", "say": "In everyday Thai, the count starts again at seven."},
     {"cue": 10.86, "text": "So “dinner at two” tonight *means 8 pm*.", "say": "So dinner at two tonight means eight p.m."},
     {"cue": 15.29, "thai": "หนึ่งทุ่ม", "roman": "nueng thum", "en": "7 pm (“one” in the evening)", "say": "Now you say it. หนึ่งทุ่ม. Seven p.m."} ] },
-  "7-bottle-temple": { "scene": "bottles", "bg": "#12324A", "close": 19.53, "beats": [
+  "7-bottle-temple": { "scene": "bottles", "bg": "#12324A", "close": 19.53, "native": [{"clip": "7-bottle-temple", "from": 15.35, "to": 16.75, "length": 1.25}], "beats": [
     {"cue": 0, "text": "This temple is built from *over a million beer bottles*."},
     {"cue": 3.99, "text": "In 1984, monks in Sisaket began *collecting empties*.", "say": "In nineteen eighty-four, monks in Sisaket began collecting empties."},
     {"cue": 9.3, "text": "They built with the glass. *Even the caps became mosaics.*"},
     {"cue": 13.77, "thai": "วัดล้านขวด", "roman": "wat lan khuat", "en": "temple of a million bottles", "say": "Now you say it. วัดล้านขวด. Temple of a million bottles."} ] },
-  "8-monkey-banquet": { "scene": "monkeys", "bg": "#0D7D74", "close": 22.1, "beats": [
+  "8-monkey-banquet": { "scene": "monkeys", "bg": "#0D7D74", "close": 22.1, "native": [{"clip": "8-monkey-banquet", "from": 19.35, "to": 20.15, "length": 0.71}], "beats": [
     {"cue": 0, "text": "One Thai town throws a *banquet for its monkeys*."},
     {"cue": 4.49, "text": "In Lopburi, wild macaques have long lived *around an ancient temple*."},
     {"cue": 9.78, "text": "A hotel owner started the feast in 1989. Now it's *about two tonnes* of fruit and veg.", "say": "A hotel owner started the feast in nineteen eighty-nine. Now it's about two tonnes of fruit and veg."},

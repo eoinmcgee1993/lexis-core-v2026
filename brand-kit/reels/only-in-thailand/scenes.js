@@ -88,7 +88,7 @@ const SCENES = {
     if (b === 2 || b === 3) {
       const words = full.split(' '); let line = ''; const lines = [];
       for (const w of words) { if ((line + ' ' + w).trim().length > 21) { lines.push(line.trim()); line = w; } else line += ` ${w}`; } lines.push(line.trim());
-      const shown = b === 3 ? 999 : Math.max(0, (t - 2.9) / 17.3) * full.length /* she reads it from 2.9s to 20.2s into this beat */; let n = 0;
+      const shown = b === 3 ? 999 : Math.max(0, (t - 2.8) / 16.7) * full.length /* the name is read from 2.8s to 19.5s into this beat */; let n = 0;
       const body = lines.map((l, i) => { const cut = clamp(shown - n, 0, l.length); n += l.length + 1; return `<text x="110" y="${775 + i * 68}" font-size="54" font-family="${PLEX}" font-weight="600" fill="${i % 2 ? C.amber : C.cream}">${l.slice(0, Math.floor(cut))}</text>`; }).join('');
       return body;
     }

@@ -6,7 +6,8 @@
 //
 // Words: episodes.json. Drawings: scenes.js. Needs Playwright's Chromium and
 // ffmpeg (FFMPEG, default "ffmpeg"). Her voice comes from narrate.mjs, and
-// each scene starts on the cue where she starts that line.
+// each scene starts on the cue where she starts that line. The Thai is spoken
+// by a native Thai voice: see `native` in episodes.json.
 //
 // Safe area as in ../social/build_social.py: TikTok covers about the bottom
 // 400px and a strip down the right, so nothing that must be read goes there.
@@ -26,7 +27,22 @@ const { chromium } = createRequire(join(root, 'frontend/package.json'))('playwri
 // sign-off, so GAP seconds of silence go in before it. TAIL holds the end card.
 const FPS = 30; const GAP = 1.2; const TAIL = 0.8;
 const all = Object.fromEntries(Object.entries(JSON.parse(readFileSync(join(here, 'episodes.json'), 'utf8'))).filter(([k]) => k[0] !== '_'));
-const length = (name) => JSON.parse(readFileSync(join(here, 'voice', `${name}.json`), 'utf8')).duration + GAP + TAIL;
+// Swapping in the Thai clips changes the length, so later cues move with them.
+for (const ep of Object.values(all)) {
+  const moved = (t) => ep.native.reduce((s, c) => (t >= c.to ? s + c.length - (c.to - c.from) : s), t);
+  ep.cut = ep.close; ep.shift = moved(1e6) - 1e6;
+  ep.beats.forEach((b) => { b.cue = moved(b.cue); }); ep.close = moved(ep.close);
+}
+// Her take in pieces, the clips between them, and GAP before the sign-off.
+const audio = (name, ep) => {
+  const same = 'aresample=44100,aformat=sample_fmts=fltp:channel_layouts=mono'; const parts = []; let from = 0;
+  const hers = (a, b) => parts.push(`[1:a]atrim=${a}${b ? `:${b}` : ''},asetpts=PTS-STARTPTS,${same},afade=t=in:d=0.01`);
+  ep.native.forEach((c, i) => { hers(from, c.from); parts.push(`[${i + 2}:a]${same}`); from = c.to; });
+  hers(from, ep.cut); parts.push(`anullsrc=r=44100:cl=mono:d=${GAP},${same}`); hers(ep.cut);
+  return { inputs: ['-i', join(here, 'voice', `${name}.mp3`), ...ep.native.flatMap((c) => ['-i', join(here, 'voice/thai', `${c.clip}.mp3`)])],
+    filter: `${parts.map((p, i) => `${p}[s${i}]`).join(';')};${parts.map((_, i) => `[s${i}]`).join('')}concat=n=${parts.length}:v=0:a=1,apad[a]` };
+};
+const length = (name) => all[name].shift + JSON.parse(readFileSync(join(here, 'voice', `${name}.json`), 'utf8')).duration + GAP + TAIL;
 const font = (f) => `data:font/woff2;base64,${readFileSync(join(root, 'frontend/public/fonts', f)).toString('base64')}`;
 const html = `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Fraunces;font-weight:600;src:url(${font('fraunces-600-var.woff2')})}
@@ -76,8 +92,8 @@ if (args[0] === '--sheet') {
   await Promise.all(names.map(async (name) => {
     const ep = all[name]; if (!ep) throw new Error(`no episode ${name}`);
     const p = await open(); const n = Math.round(length(name) * FPS);
-    const ff = spawn(process.env.FFMPEG || 'ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', FPS, '-i', '-', '-i', join(here, 'voice', `${name}.mp3`), '-t', n / FPS,
-      '-filter_complex', `[0:v]scale=out_range=tv,format=yuv420p[v];[1:a]asplit[p][q];[p]atrim=0:${ep.close}[x];[q]atrim=${ep.close},asetpts=PTS-STARTPTS,adelay=${GAP * 1000}:all=1[y];[x][y]concat=n=2:v=0:a=1,apad[a]`, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', join(here, `${name}.mp4`)].map(String), { stdio: ['pipe', 'inherit', 'inherit'] });
+    const sound = audio(name, ep); const ff = spawn(process.env.FFMPEG || 'ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', FPS, '-i', '-', ...sound.inputs, '-t', n / FPS,
+      '-filter_complex', `[0:v]scale=out_range=tv,format=yuv420p[v];${sound.filter}`, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', join(here, `${name}.mp4`)].map(String), { stdio: ['pipe', 'inherit', 'inherit'] });
     for (let f = 0; f < n; f++) {
       await p.evaluate(([e, T]) => window.draw(e, T), [ep, f / FPS]);
       if (!ff.stdin.write(await p.screenshot({ type: 'jpeg', quality: 93 }))) await once(ff.stdin, 'drain');

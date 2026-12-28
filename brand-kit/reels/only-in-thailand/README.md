@@ -2,14 +2,20 @@
 
 Eight short animated videos for English speakers (visitors, expats, Thailand
 fans). One strange but true thing each, then one Thai word to say, then
-LEXIS's Thai practice. 1080x1920, 26 to 47 seconds, narrated by LEXIS.
+LEXIS's Thai practice. 1080x1920, 26 to 46 seconds, narrated by LEXIS, with the
+Thai spoken by a native Thai voice.
 
 `narrate.mjs` records her voice, then `build.mjs` builds the videos from
 `episodes.json` (words and timings), `scenes.js` (drawings) and `voice/`.
+
+The Thai is **Noon**, a native Thai voice from ElevenLabs (`voice/thai/`),
+because LEXIS's English voice gets the Thai wrong: a transcriber heard her
+ปีใหม่ (new year) as another word. Never put her own Thai back in these.
+
 Everything is drawn in code, so there are no photo licences or AI pictures.
 
-**When posting:** turn on the **AI-generated** label, because her voice is
-generated. Turn on **Your brand** under content disclosure, because each video
+**When posting:** turn on the **AI-generated** label, because both
+voices are generated. Turn on **Your brand** under content disclosure, because each video
 promotes LEXIS. A trending sound is optional: keep it very quiet under her voice.
 
 ## Captions
@@ -49,4 +55,5 @@ Link: `https://learnwithlexis.com/?utm_source=tiktok&utm_medium=social&utm_campa
 Left out on purpose: anything about the monarchy (legal risk in Thailand),
 drink brand names (Thai law restricts alcohol advertising), and popular
 "facts" that are not true or not provable. The name on the ID card in episode 4
-is invented. The Thai words have not been checked by a Thai speaker.
+is invented. The Thai text and Noon's clips have not been checked by a
+Thai speaker, only by speech-to-text and, for the one-syllable words, by pitch.
