@@ -24,6 +24,33 @@ Times are a starting guess until the account has a week of its own numbers.
 Bio link for the whole run:
 `https://learnwithlexis.com/th?utm_source=tiktok&utm_medium=bio`
 
+## Plan B: post from a phone
+
+If Metricool is not connected in time, or the profile has no website box:
+
+1. Save the reel to the phone, then in TikTok tap **+** and choose it.
+2. Paste the caption and hashtags for that day from below.
+3. Under **More options**, switch on **AI-generated content** and
+   **Disclose post content → Your brand**. Post.
+4. No website box yet? Replace `ลิงก์อยู่ที่โปรไฟล์` (link in profile) with
+   `เข้าไปที่ learnwithlexis.com`. A caption must not point to a link that is not there.
+
+## The same reels on Facebook and Instagram
+
+Same videos, same captions, one day after TikTok. Create the Facebook Page
+first, then link Instagram to it. Turn on Meta's AI label too.
+
+| | Facebook Page | Instagram |
+| --- | --- | --- |
+| Name | LEXIS ฝึกพูดอังกฤษ | LEXIS ฝึกพูดอังกฤษ |
+| Username | learnwithlexis | learnwithlexis |
+| Category | Education | Education |
+| Bio | ฝึกพูดอังกฤษออกเสียงจริงกับ LEXIS ลองฟรี 15 นาที ไม่ต้องผูกบัตร | ฝึกพูดอังกฤษออกเสียงจริง 💬 ลองฟรี 15 นาที ไม่ต้องผูกบัตร |
+| Link | `https://learnwithlexis.com/th?utm_source=facebook&utm_medium=bio` | `https://learnwithlexis.com/th?utm_source=instagram&utm_medium=bio` |
+
+First pinned comment on the shop, café, directions and Grab reels, where the
+platform allows links: `ประโยคอื่น ๆ พร้อมคำแปล: https://learnwithlexis.com/th/practice/hospitality-english`
+
 ## Captions
 
 ### Thu 31 Dec: 7-Eleven
